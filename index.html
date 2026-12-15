@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quadro de Aulas Coletivas · CTRC Criciúma (1º Tri/2027)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0F172A',
+              slate: '#1E293B',
+              accent: '#2563EB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Ocultar barra de rolagem horizontal mantendo funcionalidade */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animação suave para modal e tooltips */
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.97) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-modal {
+      animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Transição do card da aula */
+    .class-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .class-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- CABEÇALHO FIXO SUPERIOR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm tracking-tight shadow-xs">
+              CTRC
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+                  Quadro de Aulas Coletivas
+                </h1>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                  1º Tri / 2027
+                </span>
+              </div>
+              <p class="text-xs text-slate-500">
+                Guia de Prescrição & Encaminhamento · Unidade Criciúma
+              </p>
+            </div>
+          </div>
+
+          <!-- Botão Limpar Filtros (Mobile) -->
+          <button id="btnResetMobile" onclick="resetFilters()" class="hidden sm:hidden text-xs font-semibold text-blue-600 hover:text-blue-800 px-2.5 py-1.5 rounded-lg bg-blue-50">
+            Limpar
+          </button>
+        </div>
+
+        <!-- Barra de Busca Rápida & Reset Desktop -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 sm:w-64">
+            <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Buscar aula, formato ou prof..."
+              class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-100 border border-transparent focus:border-slate-300 focus:bg-white rounded-xl outline-none transition-all placeholder:text-slate-400"
+            />
+          </div>
+          <button
+            id="btnResetDesktop"
+            onclick="resetFilters()"
+            class="hidden items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+            title="Limpar todos os filtros"
+          >
+            <i class="ph ph-arrow-counter-clockwise text-sm"></i>
+            <span>Limpar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SELETOR DE DIAS DA SEMANA (Mobile-First Tabs) -->
+      <div class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="dayTabsContainer">
+        <!-- Renderizado via JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- PAINEL DE FILTROS RÁPIDOS (Modalidade, Objetivo do Aluno e Nível) -->
+  <section class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+      <!-- Linha 1: Modalidade Coletiva -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 flex items-center gap-1">
+          <i class="ph ph-barbell text-sm"></i> Aula:
+        </span>
+        <div class="flex items-center gap-1.5" id="modalityFilters">
+          <!-- Pílulas geradas via JS -->
+        </div>
+      </div>
+
+      <!-- Linha 2: Objetivo do Aluno & Nível -->
+      <div class="flex flex-col md:flex-row md:items-center gap-2.5 md:gap-6">
+        <!-- Objetivo -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 flex items-center gap-1">
+            <i class="ph ph-target text-sm"></i> Objetivo:
+          </span>
+          <div class="flex items-center gap-1.5" id="goalFilters">
+            <!-- Pílulas geradas via JS -->
+          </div>
+        </div>
+
+        <!-- Nível -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 flex items-center gap-1">
+            <i class="ph ph-stairs text-sm"></i> Nível:
+          </span>
+          <div class="flex items-center gap-1.5" id="levelFilters">
+            <!-- Pílulas geradas via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BARRA DE STATUS / CONTADOR & DICA DE USO -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 text-xs text-slate-600">
+      <span id="resultsCount" class="font-bold text-slate-900">0 aulas</span>
+      <span>encontradas na grade</span>
+    </div>
+    <div class="text-[11px] text-slate-500 flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200/80">
+      <i class="ph ph-info text-blue-600 text-sm"></i>
+      <span class="hidden sm:inline">Passe o mouse para <strong>resumo rápido</strong> ou clique para <strong>detalhes e variações</strong>.</span>
+      <span class="sm:hidden">Toque no <strong>olho</strong> para resumo rápido ou no card para <strong>detalhes</strong>.</span>
+    </div>
+  </div>
+
+  <!-- ÁREA PRINCIPAL DA GRADE DE HORÁRIOS -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pb-12">
+    <div id="scheduleContainer" class="space-y-4">
+      <!-- Conteúdo dinâmico da grade -->
+    </div>
+
+    <!-- Estado Vazio (Sem resultados para o filtro) -->
+    <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center my-6">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i class="ph ph-calendar-x text-2xl"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Nenhuma aula encontrada com esses filtros</h3>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1">
+        Tente remover algum filtro de objetivo, nível ou selecionar "Todos os dias" para visualizar a grade completa.
+      </p>
+      <button onclick="resetFilters()" class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800 transition-colors cursor-pointer">
+        <i class="ph ph-arrow-counter-clockwise"></i>
+        Restaurar grade completa
+      </button>
+    </div>
+  </main>
+
+  <!-- TOOLTIP / POPOVER FLUTUANTE DE PREVIEW RÁPIDO (HOVER DESKTOP & TOQUE RÁPIDO MOBILE) -->
+  <div
+    id="quickPreviewPopover"
+    class="fixed z-40 pointer-events-none opacity-0 transition-opacity duration-150 w-[92vw] max-w-sm bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700/80 p-4"
+    role="tooltip"
+  >
+    <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span id="qpDot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
+          <span id="qpTitle" class="text-xs font-extrabold uppercase tracking-wide text-white"></span>
+        </div>
+        <p id="qpSubtitle" class="text-[11px] text-slate-400 mt-0.5"></p>
+      </div>
+      <span id="qpLevel" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700 shrink-0"></span>
+    </div>
+
+    <div class="py-2.5 space-y-2.5 text-xs">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Proposta da aula</span>
+        <p id="qpSummary" class="text-slate-100 leading-relaxed"></p>
+      </div>
+
+      <div class="bg-slate-800/80 rounded-xl p-2.5 border border-slate-700/60">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1 mb-0.5">
+          <i class="ph ph-user-check text-xs"></i> Perfil ideal de aluno
+        </span>
+        <p id="qpProfile" class="text-slate-200 text-[11px] leading-snug"></p>
+      </div>
+
+      <div class="bg-slate-800/80 rounded-xl p-2.5 border border-slate-700/60">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1 mb-0.5">
+          <i class="ph ph-barbell text-xs"></i> Compatibilidade Musculação
+        </span>
+        <p id="qpGymSync" class="text-slate-200 text-[11px] leading-snug"></p>
+      </div>
+    </div>
+
+    <div class="pt-1.5 flex items-center justify-between text-[10px] text-slate-400">
+      <span id="qpMetrics"></span>
+      <span class="text-blue-400 font-semibold flex items-center gap-1">
+        Clique para detalhes <i class="ph ph-arrow-right"></i>
+      </span>
+    </div>
+  </div>
+
+  <!-- MODAL DE PREVIEW RÁPIDO PARA MOBILE (QUANDO TOCA NO BOTÃO DE OLHO NO CELULAR) -->
+  <div id="mobilePreviewSheet" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-modal">
+      <div id="mpHeaderBar" class="h-2 w-full"></div>
+      <div class="p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="mpMeta" class="text-[11px] font-semibold text-slate-500"></span>
+            <h3 id="mpTitle" class="text-base font-extrabold text-slate-900 mt-0.5"></h3>
+          </div>
+          <button onclick="closeMobilePreview()" class="p-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
+            <i class="ph ph-x text-base"></i>
+          </button>
+        </div>
+
+        <div class="mt-3 space-y-2.5 text-xs">
+          <div class="flex flex-wrap gap-1.5" id="mpBadges"></div>
+
+          <p id="mpSummary" class="text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100"></p>
+
+          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block mb-0.5">Perfil de Aluno Indicado</span>
+            <p id="mpProfile" class="text-slate-800 leading-snug"></p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 block mb-0.5">Integração com a Musculação</span>
+            <p id="mpGymSync" class="text-slate-800 leading-snug"></p>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center gap-2">
+          <button onclick="closeMobilePreview()" class="flex-1 py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Fechar
+          </button>
+          <button id="mpOpenFullBtn" class="flex-2 py-2.5 px-4 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 flex items-center justify-center gap-1.5">
+            <span>Ver aula completa & variações</span>
+            <i class="ph ph-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHADO DA AULA E NAVEGAÇÃO ENTRE VARIAÇÕES -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-full flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-2xl sm:rounded-3xl rounded-t-3xl shadow-2xl border border-slate-200 overflow-hidden animate-modal my-auto">
+        
+        <!-- Faixa de Cor Identificadora da Modalidade Específica -->
+        <div id="modalColorBanner" class="px-5 sm:px-7 pt-5 pb-5 text-white relative">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <button
+              onclick="closeDetailModal()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/20 hover:bg-black/30 text-white text-xs font-semibold backdrop-blur-xs transition-colors cursor-pointer"
+            >
+              <i class="ph ph-arrow-left text-sm"></i>
+              <span>Voltar à grade</span>
+            </button>
+
+            <button
+              onclick="closeDetailModal()"
+              class="w-8 h-8 rounded-xl bg-black/20 hover:bg-black/30 text-white flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Fechar detalhes"
+            >
+              <i class="ph ph-x text-base"></i>
+            </button>
+          </div>
+
+          <!-- Tag da Aula Mãe & Grupo Futuro -->
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="modalClassFamily" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-white/20 text-white"></span>
+            <span id="modalLevelBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-black/25 text-white"></span>
+          </div>
+
+          <!-- Nome da Modalidade Específica -->
+          <h2 id="modalFormatTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white"></h2>
+          <p id="modalFormatTagline" class="text-xs sm:text-sm text-white/90 mt-0.5 font-medium"></p>
+
+          <!-- Metadados do Horário Selecionado (ou aviso se veio pela navegação de variação) -->
+          <div id="modalScheduleContext" class="mt-4 pt-3 border-t border-white/20 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-white/95">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- NAVEGAÇÃO ENTRE VARIAÇÕES DA MESMA AULA -->
+        <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-7 py-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <i class="ph ph-swap text-sm text-slate-700"></i>
+              Formatos / Variações de <span id="modalSiblingFamilyName" class="text-slate-900"></span>:
+            </span>
+          </div>
+          <div id="modalVariationsNav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <!-- Pílulas clicáveis das variações geradas via JS -->
+          </div>
+        </div>
+
+        <!-- CORPO COM DETALHES ESTRUTURADOS (SEM REDUNDÂNCIA) -->
+        <div class="p-5 sm:p-7 space-y-5 max-h-[72vh] sm:max-h-[68vh] overflow-y-auto">
+          
+          <!-- 1. Resumo da Proposta -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+              <i class="ph ph-lightning text-sm text-slate-600"></i> Proposta da Aula
+            </h4>
+            <p id="modalProposal" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Grid 2 Colunas: Perfil do Aluno + Integração Musculação -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Para quem indicar -->
+            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/80 p-4">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-2 flex items-center gap-1.5">
+                <i class="ph ph-user-focus text-base text-emerald-600"></i>
+                Para quem indicar (Perfil & Objetivos)
+              </h4>
+              <ul id="modalProfileList" class="space-y-1.5 text-xs text-slate-800 leading-relaxed">
+                <!-- Itens via JS -->
+              </ul>
+            </div>
+
+            <!-- Integração com a Musculação -->
+            <div class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-4">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-2 flex items-center gap-1.5">
+                <i class="ph ph-barbell text-base text-amber-600"></i>
+                Integração com a Musculação
+              </h4>
+              <p id="modalGymIntegration" class="text-xs text-slate-800 leading-relaxed"></p>
+              <div id="modalMusclesTag" class="mt-2.5 pt-2 border-t border-amber-200/60 text-[11px] font-semibold text-amber-900"></div>
+            </div>
+          </div>
+
+          <!-- Parâmetros Técnicos Objetivos -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+              <i class="ph ph-sliders-horizontal text-sm text-slate-600"></i> Parâmetros de Esforço & Ritmo
+            </h4>
+            <div id="modalParamsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <!-- Cards de parâmetros via JS -->
+            </div>
+          </div>
+
+          <!-- Estrutura Simplificada dos Blocos da Aula -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+              <i class="ph ph-list-numbers text-sm text-slate-600"></i> Dinâmica & Blocos da Sessão
+            </h4>
+            <div id="modalPhasesList" class="space-y-2">
+              <!-- Fases da aula via JS -->
+            </div>
+          </div>
+
+          <!-- Adaptações para Iniciantes & Cuidados -->
+          <div class="rounded-2xl bg-slate-100/90 border border-slate-200 p-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1 flex items-center gap-1.5">
+              <i class="ph ph-shield-check text-base text-blue-600"></i> Adaptações & Cuidados na Sala
+            </h4>
+            <p id="modalCautions" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <!-- Horários desta variação na semana -->
+          <div class="pt-1">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+              <i class="ph ph-calendar-check text-sm text-slate-600"></i> Quando acontece este formato na semana
+            </h4>
+            <div id="modalWeeklyOccurrences" class="flex flex-wrap gap-2">
+              <!-- Badges de dias/horários via JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ DISCRETO -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-center text-xs text-slate-400">
+    CTRC Criciúma · Prescrição Global de Atividades Coletivas (1º Trimestre/2027) · Ferramenta Interna de Apoio à Musculação
+  </footer>
+
+  <!-- LÓGICA E BASE DE DADOS ESTRUTURADA -->
+  <script>
+    /**
+     * BASE DE DADOS DAS AULAS E FORMATOS ESPECÍFICOS (1º TRIMESTRE/2027 - CTRC CRICIÚMA)
+     * Estrutura preparada com `unifiedTag` para futura unificação de nomes (ex: POWER, VIBE, ENDURANCE).
+     */
+    const FORMATS_DB = {
+      // ==================== SPINNING ====================
+      'spin-endurance': {
+        id: 'spin-endurance',
+        modality: 'Spinning',
+        shortTitle: 'CTRC Endurance',
+        fullTitle: 'SPINNING · CTRC ENDURANCE',
+        tagline: 'Base aeróbica e resistência contínua',
+        unifiedCategory: 'ENDURANCE', // Preparado para futura unificação
+        color: '#2563EB', // Azul
+        bgSoft: '#EFF6FF',
+        borderSoft: '#BFDBFE',
+        textDark: '#1E40AF',
+        duration: '30 a 45 min',
+        level: 'Todos os níveis',
+        levelFilter: ['Iniciante', 'Intermediário', 'Avançado'],
+        goals: ['Resistência/Cardio'],
+        shortSummary: 'Pedalada contínua em ritmo estável, sem picos bruscos, focada em ganhar fôlego e resistência cardiovascular.',
+        shortProfile: 'Iniciantes ou alunos em dia de treino de superiores buscando base aeróbica.',
+        shortGymSync: 'Baixa sobrecarga articular; combina perfeitamente com dias de membros superiores.',
+        fullProposal: 'Treinamento contínuo de intensidade controlada para desenvolver capacidade aeróbica, eficiência cardiorrespiratória e resistência muscular prolongada. Simula percursos extensos em ritmo estável, sem picos bruscos de exaustão.',
+        profileBullets: [
+          'Alunos iniciantes no ciclismo indoor ou em fase de ganho de condicionamento base.',
+          'Praticantes de musculação em dia de treino de membros superiores.',
+          'Alunos que buscam melhorar o fôlego contínuo e economia de movimento.'
+        ],
+        gymIntegration: 'Baixa sobrecarga articular e fadiga muscular moderada. Excelente opção para combinar no mesmo dia de treinos de membros superiores.',
+        musclesFocus: 'Ênfase: Sistema cardiorrespiratório e resistência aeróbica de membros inferiores.',
+        params: [
+          { label: 'Intensidade', value: '65–85% FCmáx (Leve/Mod)' },
+          { label: 'Carga', value: 'Baixa a Moderada' },
+          { label: 'Cadência', value: '80–95 RPM (Constante)' }
+        ],
+        phases: [
+          { name: 'Aquecimento', time: '07 min', effort: 'Leve', desc: 'Pedalada sentada (60–75 RPM), ajuste de selim/guidão e progressão gradual.' },
+          { name: 'Bloco Aeróbico Contínuo', time: '33 min', effort: 'Moderado', desc: 'Percurso plano e falsos planos sustentáveis (75–90 RPM) alternando pegadas.' },
+          { name: 'Volta à Calma', time: '05 min', effort: 'Leve', desc: 'Redução progressiva de carga e cadência (60–75 RPM) para normalizar a FC.' }
+        ],
+        cautions: 'Ajustar altura e avanço do selim antes de iniciar. Nunca pedalar sem resistência mínima (roda livre) para proteger os joelhos.'
+      },
+
+      'spin-climb': {
+        id: 'spin-climb',
+        modality: 'Spinning',
+        shortTitle: 'CTRC Climb',
+        fullTitle: 'SPINNING · CTRC CLIMB',
+        tagline: 'Força muscular e escaladas íngremes',
+        unifiedCategory: 'POWER',
+        color: '#DC2626', // Vermelho/Terracota
+        bgSoft: '#FEF2F2',
+        borderSoft: '#FECACA',
+        textDark: '#991B1B',
+        duration: '30 a 45 min',
+        level: 'Intermediário / Avançado',
+        levelFilter: ['Intermediário', 'Avançado'],
+        goals: ['Força/Hipertrofia', 'Resistência/Cardio'],
+        shortSummary: 'Simulação de subidas pesadas sentado e em pé, com cadência controlada para construir força de pernas e core.',
+        shortProfile: 'Intermediários e avançados focados em força de membros inferiores.',
+        shortGymSync: 'Exige muito quadríceps, glúteos e posteriores — evitar treino pesado de pernas no mesmo dia.',
+        fullProposal: 'Sessão direcionada ao ganho de força específica e potência muscular por meio da simulação de subidas acentuadas. Prioriza a superação de cargas elevadas nas posições sentada e em pé com controle técnico.',
+        profileBullets: [
+          'Alunos intermediários e avançados que buscam força e resistência muscular nas pernas.',
+          'Praticantes que gostam de treinos pesados, cadenciados e sem giros ultrarrápidos.',
+          'Iniciantes podem participar modulando a carga individualmente.'
+        ],
+        gymIntegration: 'Alta exigência de quadríceps, glúteos, posteriores e estabilização de core. Evitar no mesmo dia de treinos pesados de membros inferiores na musculação.',
+        musclesFocus: 'Ênfase: Quadríceps, glúteos, posteriores de coxa e core.',
+        params: [
+          { label: 'Intensidade', value: '75–95% FCmáx (Mod/Alta)' },
+          { label: 'Carga', value: 'Alta a Muito Alta' },
+          { label: 'Cadência', value: '60–75 RPM (Firme/Pesada)' }
+        ],
+        phases: [
+          { name: 'Aquecimento', time: '06 min', effort: 'Leve', desc: 'Giro solto (75–85 RPM) com acréscimo gradual de carga para ativação articular.' },
+          { name: 'Subida 1', time: '13 min', effort: 'Moderado', desc: 'Escalada progressiva alternando 2 min sentado e 1 min em pé (posição 3).' },
+          { name: 'Recuperação', time: '05 min', effort: 'Moderado', desc: 'Alívio parcial da carga em plano falso (75–80 RPM) e hidratação.' },
+          { name: 'Subida 2 (Pico)', time: '16 min', effort: 'Alto', desc: 'Montanha íngreme (60–70 RPM) com carga alta e ataque final em pé nos últimos 3 min.' },
+          { name: 'Volta à Calma', time: '05 min', effort: 'Leve', desc: 'Retirada gradual de carga, giro solto (75 RPM) e respiração controlada.' }
+        ],
+        cautions: 'Atenção a restrições em joelhos, quadris e lombar. Manter tronco estabilizado ao pedalar em pé sem jogar o peso sobre o guidão.'
+      },
+
+      'spin-sprint': {
+        id: 'spin-sprint',
+        modality: 'Spinning',
+        shortTitle: 'CTRC Sprint',
+        fullTitle: 'SPINNING · CTRC SPRINT',
+        tagline: 'Velocidade, potência e HIIT',
+        unifiedCategory: 'HIIT',
+        color: '#EA580C', // Laranja
+        bgSoft: '#FFF7ED',
+        borderSoft: '#FED7AA',
+        textDark: '#9A3412',
+        duration: '30 a 45 min',
+        level: 'Intermediário / Avançado',
+        levelFilter: ['Intermediário', 'Avançado'],
+        goals: ['Emagrecimento/HIIT', 'Resistência/Cardio'],
+        shortSummary: 'Tiros curtos de velocidade máxima intercalados com recuperações ativas para alto gasto calórico e potência.',
+        shortProfile: 'Intermediários e avançados buscando HIIT, velocidade e emagrecimento.',
+        shortGymSync: 'Alta demanda metabólica e de inferiores; fazer longe de treinos pesados de perna.',
+        fullProposal: 'Protocolo intervalado curto e de alta demanda metabólica, composto por tiros máximos de velocidade e potência intercalados com períodos programados de recuperação para elevação aguda da frequência cardíaca.',
+        profileBullets: [
+          'Alunos intermediários e avançados com foco em emagrecimento e condicionamento metabólico rápido.',
+          'Praticantes que gostam de treinos explosivos estilo HIIT e Tabata.',
+          'Iniciantes presentes devem priorizar execução sentada e modular o giro (75–90 RPM).'
+        ],
+        gymIntegration: 'Membros inferiores muito exigidos (potência anaeróbica e explosão). Evitar treino pesado de pernas no mesmo dia.',
+        musclesFocus: 'Ênfase: Potência anaeróbica, quadríceps, panturrilhas e sistema metabólico.',
+        params: [
+          { label: 'Intensidade', value: '80–95%+ FCmáx (Máxima)' },
+          { label: 'Carga', value: 'Moderada a Alta' },
+          { label: 'Cadência', value: '100–120+ RPM (Explosiva)' }
+        ],
+        phases: [
+          { name: 'Aquecimento', time: '07 min', effort: 'Leve', desc: 'Pedalada progressiva (85–95 RPM) com 2 acelerações curtas de 15s.' },
+          { name: 'Tiro 1 (Velocidade)', time: '05 min', effort: 'Alto', desc: '5x (30s tiro máximo 110–120+ RPM / 30s giro leve) com controle no selim.' },
+          { name: 'Tiro 2 (Potência)', time: '06 min', effort: 'Alto', desc: 'Recuperação de 3 min + 4x (45s aceleração com carga alta / 45s rec. ativa).' },
+          { name: 'Tiro 3 (Pirâmide)', time: '06 min', effort: 'Alto', desc: 'Recuperação de 3 min + tiros piramidais (20s/30s/40s/30s/20s) com pausas iguais.' },
+          { name: 'Tiro 4 (Tabata) + Volta à Calma', time: '15 min', effort: 'Alto → Leve', desc: 'Recuperação 3 min + Tabata (8x 20s/10s) + 2 min forte + 6 min desaquecimento.' }
+        ],
+        cautions: 'Manter carga mínima suficiente nos tiros rápidos para evitar quique no selim. Verificar histórico cardiovascular previamente.'
+      },
+
+      'spin-vibe-iniciante': {
+        id: 'spin-vibe-iniciante',
+        modality: 'Spinning',
+        shortTitle: 'CTRC Vibe Iniciante',
+        fullTitle: 'SPINNING · CTRC VIBE INICIANTE',
+        tagline: 'Introdução ao ciclismo rítmico e técnica',
+        unifiedCategory: 'VIBE',
+        color: '#0D9488', // Verde-água / Teal
+        bgSoft: '#F0FDFA',
+        borderSoft: '#99F6E4',
+        textDark: '#115E59',
+        duration: '30 a 45 min',
+        level: 'Iniciante',
+        levelFilter: ['Iniciante'],
+        goals: ['Resistência/Cardio', 'Dança/Social'],
+        shortSummary: 'Aula guiada pelo ritmo da música com pausas didáticas para postura, ajuste da bike e movimentos básicos.',
+        shortProfile: 'Iniciantes, alunos em adaptação rítmica/postural ou em dia de superiores.',
+        shortGymSync: 'Estímulo leve a moderado; ótima porta de entrada e combina com dias de membros superiores.',
+        fullProposal: 'Aula introdutória ao ciclismo indoor guiado pelo ritmo musical. Estruturada com pausas didáticas para ajuste postural, domínio da sincronia com a batida e execução segura dos movimentos básicos.',
+        profileBullets: [
+          'Alunos que nunca fizeram Spinning ou estão retomando os treinos.',
+          'Praticantes que buscam melhorar coordenação motora, postura e percepção rítmica.',
+          'Alunos em dia de musculação de membros superiores buscando cardio agradável.'
+        ],
+        gymIntegration: 'Estímulo cardiovascular leve a moderado sem sobrecarga articular. Combina muito bem com dias de membros superiores.',
+        musclesFocus: 'Ênfase: Adaptação cardiovascular, postura e coordenação motora.',
+        params: [
+          { label: 'Intensidade', value: '60–80% FCmáx (Leve/Mod)' },
+          { label: 'Carga', value: 'Leve a Moderada' },
+          { label: 'Cadência', value: '65–95 RPM (No BPM)' }
+        ],
+        phases: [
+          { name: 'Aquecimento & Ajuste', time: '07 min', effort: 'Leve', desc: 'Ajuste individual da bike e identificação da batida musical (75–85 RPM).' },
+          { name: 'Ritmo Base', time: '09 min', effort: 'Moderado', desc: 'Pedalada sincronizada alternando sentado e em pé a cada 8 tempos musicais.' },
+          { name: 'Pausa Técnica 1', time: '05 min', effort: 'Leve', desc: 'Alinhamento de quadril sobre o selim, relaxamento de ombros e core.' },
+          { name: 'Coreografia Base + Técnica 2', time: '18 min', effort: 'Moderado', desc: 'Tap-backs simples e revisão do controle de carga em pé para proteger a lombar.' },
+          { name: 'Desaquecimento', time: '06 min', effort: 'Leve', desc: 'Música lenta (70–75 RPM), soltura de ombros e respiração profunda.' }
+        ],
+        cautions: 'Ideal para criar confiança na bike. Sem pressão para acompanhar sequências em pé caso o aluno sinta fadiga.'
+      },
+
+      'spin-vibe-avancado': {
+        id: 'spin-vibe-avancado',
+        modality: 'Spinning',
+        shortTitle: 'CTRC Vibe Avançado',
+        fullTitle: 'SPINNING · CTRC VIBE AVANÇADO',
+        tagline: 'Alta sincronia rítmica e coreografia',
+        unifiedCategory: 'VIBE',
+        color: '#7C3AED', // Roxo
+        bgSoft: '#F5F3FF',
+        borderSoft: '#DDD6FE',
+        textDark: '#5B21B6',
+        duration: '30 a 45 min',
+        level: 'Intermediário / Avançado',
+        levelFilter: ['Intermediário', 'Avançado'],
+        goals: ['Dança/Social', 'Emagrecimento/HIIT', 'Resistência/Cardio'],
+        shortSummary: 'Ambiente imersivo de luz e som com pedaladas em pé, variações rápidas e coreografias contínuas no guidão.',
+        shortProfile: 'Alunos habituados ao ritmo musical buscando coreografia intensa e alto gasto calórico.',
+        shortGymSync: 'Resistência global (inferiores, core e superiores); ajustar volume conforme treino de força.',
+        fullProposal: 'Sessão de alta demanda física e sensorial em ambiente imersivo de luz e som. Exige precisão rítmica contínua na batida da música, combinando pedaladas em pé e sequências coreografadas no guidão. Possui mais blocos de coreografia, não necessariamente esforço máximo.',
+        profileBullets: [
+          'Alunos já adaptados à bike que gostam de aulas coreografadas e energia de festa.',
+          'Praticantes que buscam alto gasto calórico e resistência muscular global.',
+          'Quem prefere treinos guiados pela música com luzes baixas.'
+        ],
+        gymIntegration: 'Solicita resistência global (membros inferiores, core e apoio de superiores nos push-ups). Ajustar volume caso o aluno tenha treinado ombros/peito ou pernas no limite.',
+        musclesFocus: 'Ênfase: Resistência global (inferiores, core e cintura escapular).',
+        params: [
+          { label: 'Intensidade', value: '75–90% FCmáx (Mod/Alta)' },
+          { label: 'Carga', value: 'Moderada a Alta' },
+          { label: 'Cadência', value: '85–115 RPM (Sincronizada)' }
+        ],
+        phases: [
+          { name: 'Aquecimento Imersivo', time: '06 min', effort: 'Leve', desc: 'Sincronia imediata no beat (85–95 RPM), iluminação baixa e ativação de core.' },
+          { name: 'Bloco Rítmico 1', time: '11 min', effort: 'Moderado', desc: 'Combinações contínuas em pé (tap-backs, push-ups no guidão) a 90–105 RPM.' },
+          { name: 'Bloco Rítmico 2', time: '12 min', effort: 'Alto', desc: 'Sequências coreografadas de alta sincronia e double-time (100–115 RPM).' },
+          { name: 'Bloco Final', time: '10 min', effort: 'Moderado', desc: 'Coreografia integrada de fechamento com aumento de carga em pé.' },
+          { name: 'Desaquecimento', time: '06 min', effort: 'Leve', desc: 'Redução gradual de ritmo (70–75 RPM), alongamento cervical/ombros.' }
+        ],
+        cautions: 'Formato disponível no portfólio técnico (atualmente sem horário fixo na grade regular, utilizado em sessões especiais).'
+      },
+
+      'spin-mix': {
+        id: 'spin-mix',
+        modality: 'Spinning',
+        shortTitle: 'CTRC Mix',
+        fullTitle: 'SPINNING · CTRC MIX',
+        tagline: 'Fusão dos formatos, eventos e temáticas',
+        unifiedCategory: 'MIX',
+        color: '#059669', // Verde Esmeralda
+        bgSoft: '#ECFDF5',
+        borderSoft: '#A7F3D0',
+        textDark: '#065F46',
+        duration: '30 a 45 min',
+        level: 'Todos os níveis',
+        levelFilter: ['Iniciante', 'Intermediário', 'Avançado'],
+        goals: ['Resistência/Cardio', 'Emagrecimento/HIIT', 'Dança/Social'],
+        shortSummary: 'Experiência completa que mistura resistência contínua, escaladas pesadas, tiros rápidos e sequências rítmicas.',
+        shortProfile: 'Todos os níveis (com ajuste individual) que buscam condicionamento completo e dinamismo.',
+        shortGymSync: 'Exigência mista variada; evitar no mesmo dia de treinos máximos de pernas.',
+        fullProposal: 'Experiência mista e completa que reúne os fundamentos dos outros formatos em uma única sessão: resistência contínua, escaladas, tiros de velocidade e blocos rítmicos. Formato padrão também para aulões e temáticas.',
+        profileBullets: [
+          'Alunos de todos os níveis que gostam de aulas dinâmicas onde cada bloco traz um estímulo novo.',
+          'Praticantes que buscam condicionamento físico completo e versatilidade metabólica.',
+          'Ideal para experimentar um pouco de cada estilo do Spinning CTRC.'
+        ],
+        gymIntegration: 'Exigência muscular e metabólica mista. Como inclui blocos de subida e sprint, evitar no mesmo dia de treinos máximos de membros inferiores.',
+        musclesFocus: 'Ênfase: Condicionamento cardiorrespiratório completo e versatilidade muscular.',
+        params: [
+          { label: 'Intensidade', value: '65–95% FCmáx (Ondulada)' },
+          { label: 'Carga', value: 'Dinâmica (Leve a Alta)' },
+          { label: 'Cadência', value: '60–115+ RPM (Variada)' }
+        ],
+        phases: [
+          { name: 'Aquecimento Temático', time: '06 min', effort: 'Leve', desc: 'Progressão de cadência (80–90 RPM) e engajamento da turma.' },
+          { name: 'Bloco Endurance', time: '09 min', effort: 'Moderado', desc: 'Ritmo contínuo estável (85–95 RPM) para construção cardiovascular.' },
+          { name: 'Bloco Climb', time: '09 min', effort: 'Alto', desc: 'Subida pesada progressiva (60–75 RPM) alternando sentado e em pé.' },
+          { name: 'Bloco Sprint + Vibe', time: '16 min', effort: 'Alto / Mod', desc: '8 min de tiros explosivos (100–115 RPM) + 8 min de sequência rítmica acessível.' },
+          { name: 'Desaquecimento', time: '05 min', effort: 'Leve', desc: 'Pedalada leve de encerramento (70–75 RPM) e desaceleração.' }
+        ],
+        cautions: 'A base da aula é ajustada ao aluno mais iniciante presente, mantendo desafios individuais para os mais avançados.'
+      },
+
+      // ==================== GAP ====================
+      'gap-force': {
+        id: 'gap-force',
+        modality: 'GAP',
+        shortTitle: 'GAP Force',
+        fullTitle: 'GAP · GAP FORCE',
+        tagline: 'Sobrecarga progressiva e controle muscular',
+        unifiedCategory: 'POWER',
+        color: '#4F46E5', // Índigo
+        bgSoft: '#EEF2FF',
+        borderSoft: '#C7D2FE',
+        textDark: '#3730A3',
+        duration: '40–45 min',
+        level: 'Todos os níveis',
+        levelFilter: ['Iniciante', 'Intermediário', 'Avançado'],
+        goals: ['Força/Hipertrofia'],
+        shortSummary: 'Treinamento resistido focado em força e hipertrofia de glúteos, abdômen e pernas com carga progressiva.',
+        shortProfile: 'Iniciantes a avançados que buscam força, hipertrofia e exercícios estruturados.',
+        shortGymSync: 'Alta demanda de glúteos, posteriores, quadríceps e core; combinar com dias de superiores.',
+        fullProposal: 'Treinamento resistido coletivo com caneleiras, minibands e steps. Cada bloco trabalha 4 exercícios repetidos preferencialmente em 2 voltas, priorizando amplitude tolerada, controle técnico e progressão individual de carga.',
+        profileBullets: [
+          'Alunos que buscam força, hipertrofia e definição de glúteos, pernas e abdômen.',
+          'Praticantes que preferem exercícios controlados e estruturados (2 voltas por bloco).',
+          'Iniciantes, intermediários e avançados (carga ajustável com ou sem caneleiras).'
+        ],
+        gymIntegration: 'Exige intensamente glúteos, posteriores, quadríceps e abdômen. Contabilizar na carga semanal de inferiores e preferir combinar com dias de superiores na musculação.',
+        musclesFocus: 'Ênfase: Glúteos, posteriores de coxa, quadríceps e abdômen.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 6–8 / 10' },
+          { label: 'Estrutura', value: '4 blocos · 2 voltas (30–45s)' },
+          { label: 'Materiais', value: 'Caneleiras, Minibands e Step' }
+        ],
+        phases: [
+          { name: 'Preparação', time: '05 min', effort: 'RPE 2–3', desc: 'Alongamento breve, mobilidade dinâmica e ativação geral.' },
+          { name: 'Bloco 1 (Posteriores)', time: '7m30', effort: 'RPE 4–6', desc: 'Extensão de quadril, ponte, abdução e flexão de joelho (2 voltas).' },
+          { name: 'Bloco 2 (Quadríceps + Core)', time: '7m30', effort: 'RPE 6–8', desc: '1 posterior, 1 abdominal e 2 de quadríceps com carga adequada.' },
+          { name: 'Blocos 3 e 4 (Mistos)', time: '15 min', effort: 'RPE 6–8', desc: 'Alternância de glúteos, abdômen e quadríceps preservando técnica sob fadiga.' },
+          { name: 'Volta à Calma', time: '05 min', effort: 'RPE 1–3', desc: 'Desaceleração, respiração e alongamento leve.' }
+        ],
+        cautions: 'Iniciar sem carga para iniciantes. Verificar restrições de joelhos, quadris e coluna lombar.'
+      },
+
+      'gap-burn': {
+        id: 'gap-burn',
+        modality: 'GAP',
+        shortTitle: 'GAP Burn',
+        fullTitle: 'GAP · GAP BURN',
+        tagline: 'Resistência localizada e variedade dinâmica',
+        unifiedCategory: 'BURN',
+        color: '#DB2777', // Rosa / Magenta
+        bgSoft: '#FDF2F8',
+        borderSoft: '#FBCFE8',
+        textDark: '#9D174D',
+        duration: '38–45 min',
+        level: 'Todos os níveis',
+        levelFilter: ['Iniciante', 'Intermediário', 'Avançado'],
+        goals: ['Força/Hipertrofia', 'Resistência/Cardio'],
+        shortSummary: 'Estímulo contínuo e variado (1 volta por bloco com isometrias e parciais) para resistência muscular localizada.',
+        shortProfile: 'Iniciantes a avançados que preferem aulas dinâmicas para condicionamento e tonificação.',
+        shortGymSync: 'Gera fadiga muscular local relevante; ajustar ao volume semanal de treino de pernas.',
+        fullProposal: 'Foco em resistência muscular localizada e tensão prolongada com caneleiras, minibands e steps. Utiliza 1 volta preferencial por bloco com grande variedade de exercícios, isometrias e repetições parciais.',
+        profileBullets: [
+          'Alunos que buscam resistência muscular localizada e tonificação.',
+          'Praticantes que preferem aulas dinâmicas, variadas e sem repetição longa de séries.',
+          'Todos os níveis de condicionamento, ajustando resistência externa e pausas.'
+        ],
+        gymIntegration: 'Trabalha glúteos, posteriores, quadríceps e abdômen. Mesmo com cargas menores que o Force, gera fadiga local relevante — alinhar com o volume semanal de pernas.',
+        musclesFocus: 'Ênfase: Resistência localizada de glúteos, coxas e core.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 5–8 / 10' },
+          { label: 'Estrutura', value: '5 blocos · 1 volta (45s/ex)' },
+          { label: 'Materiais', value: 'Caneleiras, Minibands e Step' }
+        ],
+        phases: [
+          { name: 'Preparação', time: '05 min', effort: 'RPE 2–3', desc: 'Mobilidade dinâmica e ativação articular.' },
+          { name: 'Bloco 1 (Cadeia Posterior)', time: '5m30', effort: 'RPE 4–5', desc: 'Variações de ponte, extensão e abdução de quadril (1 volta dinâmica).' },
+          { name: 'Blocos 2 e 3', time: '11 min', effort: 'RPE 5–8', desc: 'Agachamentos, step, posteriores e isometrias para tensão prolongada.' },
+          { name: 'Blocos 4 e 5 (Finalização)', time: '11 min', effort: 'RPE 5–8', desc: 'Combinação de quadríceps, posteriores e abdômen sob fadiga controlada.' },
+          { name: 'Volta à Calma', time: '05 min', effort: 'RPE 1–3', desc: 'Redução gradual do esforço e alongamento leve.' }
+        ],
+        cautions: 'Evitar prender a respiração durante as isometrias. Substituir eventuais saltos por alternativas sem impacto.'
+      },
+
+      // ==================== JUMP ====================
+      'jump-power': {
+        id: 'jump-power',
+        modality: 'Jump',
+        shortTitle: 'Jump Power',
+        fullTitle: 'JUMP · JUMP POWER',
+        tagline: 'Performance cardiovascular e resistência muscular',
+        unifiedCategory: 'POWER',
+        color: '#D97706', // Âmbar / Dourado Escuro
+        bgSoft: '#FFFBEB',
+        borderSoft: '#FDE68A',
+        textDark: '#92400E',
+        duration: '40 min',
+        level: 'Intermediário / Avançado',
+        levelFilter: ['Intermediário', 'Avançado'],
+        goals: ['Resistência/Cardio', 'Emagrecimento/HIIT', 'Força/Hipertrofia'],
+        shortSummary: 'Sequências intensas no minitrampolim integrando agachamentos e isometrias para cardio e resistência de pernas.',
+        shortProfile: 'Intermediários e avançados focados em emagrecimento, cardio e desafio muscular sem dança complexa.',
+        shortGymSync: 'Exige quadríceps, glúteos, panturrilhas e core; preferir em dias de superiores.',
+        fullProposal: 'Sequências dinâmicas sobre o minitrampolim com progressão de velocidade, amplitude e resistência. Integra agachamentos e isometrias às músicas ao longo dos blocos cardiovasculares, priorizando fôlego e força de inferiores sem complexidade coreográfica.',
+        profileBullets: [
+          'Alunos intermediários e avançados que buscam melhorar o condicionamento cardiovascular.',
+          'Pessoas com objetivo de emagrecimento que preferem intensidade à complexidade coreográfica.',
+          'Praticantes que gostam de desafios físicos e estímulos musculares integrados.'
+        ],
+        gymIntegration: 'Alta solicitação de quadríceps, glúteos, panturrilhas e estabilização de core. Quando a demanda de pernas for alta, combinar com musculação de superiores.',
+        musclesFocus: 'Ênfase: Condicionamento cardiorrespiratório, quadríceps, panturrilhas e core.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 5–8 / 10' },
+          { label: 'Cadência Musical', value: '135–155 BPM' },
+          { label: 'Complexidade', value: 'Baixa a Moderada' }
+        ],
+        phases: [
+          { name: 'Aquecimento', time: '05 min', effort: 'RPE 2–3', desc: 'Movimentos básicos, postura, pressão controlada na lona e progressão.' },
+          { name: 'Desenvolvimento', time: '10 min', effort: 'RPE 4–6', desc: 'Sequências simples com braços, transições e estímulos musculares.' },
+          { name: 'Intensificação', time: '10 min', effort: 'RPE 5–7', desc: 'Variação de velocidade/amplitude inserindo agachamentos e isometrias breves.' },
+          { name: 'Pico Cardiovascular', time: '10 min', effort: 'RPE 6–8', desc: 'Sequências mais intensas com picos de esforço e controle postural.' },
+          { name: 'Volta à Calma', time: '05 min', effort: 'RPE 2–3', desc: 'Desaceleração gradual e orientação respiratória.' }
+        ],
+        cautions: 'Minitrampolim sem barra de apoio: manter base estável e pressão na lona para baixo.'
+      },
+
+      'jump-flow': {
+        id: 'jump-flow',
+        modality: 'Jump',
+        shortTitle: 'Jump Flow',
+        fullTitle: 'JUMP · JUMP FLOW',
+        tagline: 'Acessibilidade, equilíbrio e autonomia',
+        unifiedCategory: 'FLOW',
+        color: '#0284C7', // Ciano / Azul Céu
+        bgSoft: '#F0F9FF',
+        borderSoft: '#BAE6FD',
+        textDark: '#075985',
+        duration: '40 min',
+        level: 'Iniciante / Sênior',
+        levelFilter: ['Iniciante'],
+        goals: ['Resistência/Cardio', 'Mobilidade/MindBody'],
+        shortSummary: 'Sessão rítmica simples, de baixa amplitude e impacto controlado, sem precisar tirar os pés da lona.',
+        shortProfile: 'Iniciantes, sedentários, público sênior (60+) ou alunos com menor condicionamento.',
+        shortGymSync: 'Baixa demanda articular; combina com qualquer treino respeitando a fadiga do dia.',
+        fullProposal: 'Sessão rítmica, simples, de baixa amplitude e impacto controlado. Mantém a opção sem fase aérea (só tirar os pés da lona com estabilidade e segurança), focando em autonomia, equilíbrio e coordenação.',
+        profileBullets: [
+          'Alunos iniciantes, sedentários ou em retorno às atividades físicas.',
+          'Público sênior (60+) apto que busca equilíbrio, coordenação e cardio seguro.',
+          'Alunos com menor condicionamento físico ou que preferem baixa complexidade.'
+        ],
+        gymIntegration: 'Menor demanda física e amplitude controlada; combina com qualquer treino de musculação como estímulo cardiovascular leve.',
+        musclesFocus: 'Ênfase: Equilíbrio, propriocepção, coordenação e cardio leve.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 3–5 / 10' },
+          { label: 'Cadência Musical', value: '115–135 BPM' },
+          { label: 'Complexidade', value: 'Baixa (Base bilateral)' }
+        ],
+        phases: [
+          { name: 'Aquecimento & Mobilidade', time: '07 min', effort: 'RPE 2–3', desc: 'Familiarização com a lona, base bilateral e mobilidade de tornozelos/quadris.' },
+          { name: 'Adaptação Cardiovascular', time: '10 min', effort: 'RPE 3–4', desc: 'Marchas, palmas, pressão na lona e amplitude reduzida (meio-tempo se útil).' },
+          { name: 'Desenvolvimento', time: '10 min', effort: 'RPE 3–5', desc: 'Coordenação e equilíbrio com transferência de peso controlada.' },
+          { name: 'Integração & Volta à Calma', time: '13 min', effort: 'RPE 1–5', desc: 'Combinações simples (8 min) + desaceleração e saída segura (5 min).' }
+        ],
+        cautions: 'Minitrampolim sem barra de apoio: evitar desafios unipodais complexos e saltos altos. Não substitui fisioterapia/reabilitação.'
+      },
+
+      'jump-rhythm': {
+        id: 'jump-rhythm',
+        modality: 'Jump',
+        shortTitle: 'Jump Rhythm',
+        fullTitle: 'JUMP · JUMP RHYTHM',
+        tagline: 'Musicalidade e aprendizagem coreográfica',
+        unifiedCategory: 'RHYTHM',
+        color: '#9333EA', // Fúcsia / Violeta
+        bgSoft: '#FAF5FF',
+        borderSoft: '#E9D5FF',
+        textDark: '#6B21A8',
+        duration: '40 min',
+        level: 'Intermediário / Avançado',
+        levelFilter: ['Intermediário', 'Avançado'],
+        goals: ['Dança/Social', 'Resistência/Cardio'],
+        shortSummary: 'Coreografias divertidas no trampolim ao som de pop, funk e axé trabalhando coordenação, memória motora e cardio.',
+        shortProfile: 'Alunos que gostam de dança, musicalidade e aulas coreografadas divertidas.',
+        shortGymSync: 'Demanda global variável; ajustar volume ao esforço do treino resistido.',
+        fullProposal: 'Cada música possui coreografia própria com repertório recorrente e aprendizagem durante a execução. Trabalha condicionamento cardiorrespiratório, coordenação motora, memória e alta interação da turma ao som de pop, funk, axé e hits.',
+        profileBullets: [
+          'Alunos que gostam de dança, musicalidade e aulas dinâmicas coreografadas.',
+          'Praticantes que buscam desenvolver coordenação motora e desafios cognitivos.',
+          'Alunos que valorizam a diversão como ferramenta de adesão ao exercício.'
+        ],
+        gymIntegration: 'Demanda global variável (intensidade moderada a alta). Compatível com a musculação, ajustando o volume conforme a fadiga de pernas.',
+        musclesFocus: 'Ênfase: Coordenação motora, agilidade, panturrilhas e cardio.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 4–8 / 10' },
+          { label: 'Cadência Musical', value: '125–150 BPM' },
+          { label: 'Complexidade', value: 'Moderada a Alta' }
+        ],
+        phases: [
+          { name: 'Aquecimento', time: '05 min', effort: 'RPE 2–3', desc: 'Movimentos básicos musicalizados e adaptação ao ritmo.' },
+          { name: 'Introdução', time: '08 min', effort: 'RPE 4–5', desc: 'Coreografias simples com pistas visuais e verbais.' },
+          { name: 'Desenvolvimento', time: '15 min', effort: 'RPE 4–8', desc: 'Repertório principal, repetição e aprendizagem em movimento.' },
+          { name: 'Fechamento & Volta à Calma', time: '12 min', effort: 'RPE 2–7', desc: 'Coreografias consolidadas (7 min) + desaceleração musical (5 min).' }
+        ],
+        cautions: 'Oferece opções simplificadas de passos sem excluir ninguém. Ajustar amplitude conforme o fôlego.'
+      },
+
+      // ==================== MAT PILATES ====================
+      'pilates-fundamentos': {
+        id: 'pilates-fundamentos',
+        modality: 'Mat Pilates',
+        shortTitle: 'CTRC Pilates Fundamentos',
+        fullTitle: 'MAT PILATES · PILATES FUNDAMENTOS',
+        tagline: 'Respiração, centro de força e alinhamento',
+        unifiedCategory: 'FUNDAMENTOS',
+        color: '#4D7C0F', // Verde Oliva / Sálvia
+        bgSoft: '#F7FEE7',
+        borderSoft: '#D9F99D',
+        textDark: '#3F6212',
+        duration: '45 min',
+        level: 'Iniciante',
+        levelFilter: ['Iniciante'],
+        goals: ['Mobilidade/MindBody'],
+        shortSummary: 'Base do método Pilates sem acessórios, com foco em consciência corporal, respiração e ativação do Power House.',
+        shortProfile: 'Iniciantes e alunos em fase de adaptação postural e consciência corporal.',
+        shortGymSync: 'Estímulo leve; excelente complemento para qualquer dia de treino de musculação.',
+        fullProposal: 'Princípios do método e exercícios de pré-pilates e nível básico, sem acessórios, com correção individual para construir consciência corporal, respiração lateral torácica e controle do centro.',
+        profileBullets: [
+          'Alunos iniciantes que nunca praticaram Pilates.',
+          'Praticantes de musculação que precisam aprender a ativar o core e melhorar a postura.',
+          'Alunos buscando uma aula calma, educativa e de baixo impacto.'
+        ],
+        gymIntegration: 'Estímulo leve e restaurador. Pode ser combinado com qualquer treino de musculação para melhorar a consciência corporal nos exercícios livres.',
+        musclesFocus: 'Ênfase: Respiração, musculatura profunda do core e alinhamento postural.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 3–4 / 10 (Leve)' },
+          { label: 'Ritmo', value: 'Lento · 6–8 reps' },
+          { label: 'Acessórios', value: 'Sem acessórios (Colchonete)' }
+        ],
+        phases: [
+          { name: 'Respiração', time: '07 min', effort: 'Leve', desc: 'Respiração lateral torácica e ativação do Power House.' },
+          { name: 'Mobilização da Coluna', time: '08 min', effort: 'Leve', desc: 'Movimentos leves e articulados da coluna, quadril e pelve.' },
+          { name: 'Série Básica', time: '22 min', effort: 'Moderado', desc: 'Abdominais leves, elevação de quadril, braços, pernas e equilíbrio.' },
+          { name: 'Relaxamento', time: '08 min', effort: 'Leve', desc: 'Alongamentos leves e respiração tranquilizadora.' }
+        ],
+        cautions: 'Verificar histórico de dores lombares ou limitações articulares para adaptar amplitudes.'
+      },
+
+      'pilates-flow': {
+        id: 'pilates-flow',
+        modality: 'Mat Pilates',
+        shortTitle: 'CTRC Pilates Flow',
+        fullTitle: 'MAT PILATES · PILATES FLOW',
+        tagline: 'Fluidez, controle e resistência postural',
+        unifiedCategory: 'FLOW',
+        color: '#10B981', // Esmeralda Suave
+        bgSoft: '#ECFDF5',
+        borderSoft: '#A7F3D0',
+        textDark: '#047857',
+        duration: '45 min',
+        level: 'Todos os níveis',
+        levelFilter: ['Iniciante', 'Intermediário', 'Avançado'],
+        goals: ['Mobilidade/MindBody'],
+        shortSummary: 'Sequência contínua com transições suaves entre exercícios básicos e intermediários para controle e postura.',
+        shortProfile: 'Alunos de todos os níveis (com adaptações) buscando fluidez, coordenação e postura.',
+        shortGymSync: 'Exige coordenação e resistência postural com baixa sobrecarga articular.',
+        fullProposal: 'Sequência contínua de exercícios básicos e intermediários com transições suaves entre os movimentos, desenvolvendo resistência postural, coordenação e controle motor.',
+        profileBullets: [
+          'Alunos de todos os níveis que buscam uma aula fluida e sem pausas longas.',
+          'Praticantes que desejam melhorar resistência postural e coordenação entre respiração e movimento.',
+          'Excelente ponte entre o nível básico e intermediário do Pilates.'
+        ],
+        gymIntegration: 'Exige coordenação e resistência postural com baixa sobrecarga articular. Combina bem com qualquer divisão de treino da musculação.',
+        musclesFocus: 'Ênfase: Estabilizadores da coluna, controle motor e postura.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 4–6 / 10 (Moderado)' },
+          { label: 'Ritmo', value: 'Fluido · 8–10 reps' },
+          { label: 'Acessórios', value: 'Colchonete (Peso corporal)' }
+        ],
+        phases: [
+          { name: 'Respiração', time: '05 min', effort: 'Leve', desc: 'Respiração e movimentos leves para preparar o corpo.' },
+          { name: 'Sequência 1 (Coluna & Quadril)', time: '10 min', effort: 'Moderado', desc: 'Movimentos de coluna, elevação de quadril e alongamentos.' },
+          { name: 'Sequência 2 (Corpo Todo)', time: '12 min', effort: 'Moderado', desc: 'Exercícios contínuos de braços, pernas e abdômen.' },
+          { name: 'Sequência 3 + Relaxamento', time: '18 min', effort: 'Mod → Leve', desc: 'Movimentos laterais e equilíbrio (10 min) + alongamento geral (8 min).' }
+        ],
+        cautions: 'Manter a respiração fluida sem apneia durante as transições contínuas.'
+      },
+
+      'pilates-core': {
+        id: 'pilates-core',
+        modality: 'Mat Pilates',
+        shortTitle: 'CTRC Pilates Core',
+        fullTitle: 'MAT PILATES · PILATES CORE',
+        tagline: 'Força do centro e estabilidade',
+        unifiedCategory: 'CORE',
+        color: '#0E7490', // Azul Petróleo
+        bgSoft: '#ECFEFF',
+        borderSoft: '#A5F3FC',
+        textDark: '#155E75',
+        duration: '45 min',
+        level: 'Intermediário',
+        levelFilter: ['Intermediário', 'Avançado'],
+        goals: ['Força/Hipertrofia', 'Mobilidade/MindBody'],
+        shortSummary: 'Fortalecimento intenso do centro de força (abdômen, glúteos e paravertebrais) usando bola ou anel e isometrias.',
+        shortProfile: 'Alunos intermediários que buscam estabilidade de tronco e fortalecimento abdominal.',
+        shortGymSync: 'Exige abdômen e estabilizadores; evitar imediatamente antes de agachamento/terra pesados.',
+        fullProposal: 'Sessão de nível intermediário com ênfase direcionada ao centro de força (Power House), utilizando bola de pilates ou anel (Magic Circle) e sustentações isométricas.',
+        profileBullets: [
+          'Alunos intermediários que buscam estabilidade de tronco e força abdominal.',
+          'Praticantes de musculação que desejam fortalecer o cinturão abdominal e lombar.',
+          'Alunos que gostam do uso de acessórios (bola e anel) para intensificar o controle.'
+        ],
+        gymIntegration: 'Exige intensamente abdômen e estabilizadores da coluna. Evitar fazer imediatamente antes de treinos pesados de agachamento livre ou levantamento terra.',
+        musclesFocus: 'Ênfase: Reto abdominal, transverso, oblíquos, glúteos e paravertebrais.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 5–7 / 10' },
+          { label: 'Ritmo', value: '8–12 reps + Isometrias' },
+          { label: 'Acessórios', value: 'Bola de Pilates ou Magic Circle' }
+        ],
+        phases: [
+          { name: 'Respiração', time: '05 min', effort: 'Leve', desc: 'Respiração e preparação da musculatura abdominal.' },
+          { name: 'Série de Abdômen', time: '12 min', effort: 'Alto', desc: 'Abdominais, elevação alternada das pernas e exercícios com bola/anel.' },
+          { name: 'Série Lateral', time: '10 min', effort: 'Moderado', desc: 'Exercícios laterais de tronco e pernas para estabilidade.' },
+          { name: 'Série de Extensão + Relaxamento', time: '18 min', effort: 'Mod → Leve', desc: 'Elevação de quadril e sustentação (10 min) + alongamento de coluna/quadril (8 min).' }
+        ],
+        cautions: 'Oferecer regressões de alavanca ou apoio de pés/joelhos caso o aluno perca o controle lombopélvico.'
+      },
+
+      'pilates-mobilidade': {
+        id: 'pilates-mobilidade',
+        modality: 'Mat Pilates',
+        shortTitle: 'CTRC Pilates Mobilidade',
+        fullTitle: 'MAT PILATES · PILATES MOBILIDADE',
+        tagline: 'Coluna, quadril e ombros',
+        unifiedCategory: 'MOBILIDADE',
+        color: '#14B8A6', // Turquesa
+        bgSoft: '#F0FDFA',
+        borderSoft: '#99F6E4',
+        textDark: '#0F766E',
+        duration: '45 min',
+        level: 'Todos os níveis',
+        levelFilter: ['Iniciante', 'Intermediário', 'Avançado'],
+        goals: ['Mobilidade/MindBody'],
+        shortSummary: 'Aula suave de mobilidade segmentar e alongamento ativo com rolo e faixa elástica para alívio de tensões.',
+        shortProfile: 'Alunos que precisam melhorar mobilidade, flexibilidade e recuperação muscular.',
+        shortGymSync: 'Baixa sobrecarga; excelente para recuperação ativa ou antes/depois de treinos rígidos.',
+        fullProposal: 'Aula suave de mobilidade segmentar e alongamento ativo utilizando rolo de liberação e faixa elástica, focada em destravar coluna, quadris e ombros e aliviar tensões.',
+        profileBullets: [
+          'Alunos com encurtamentos musculares ou rigidez em quadril, torácica e ombros.',
+          'Praticantes de musculação pesada buscando recuperação ativa e prevenção de lesões.',
+          'Todos os níveis, inclusive iniciantes e alunos em dias de descanso ativo.'
+        ],
+        gymIntegration: 'Baixíssima sobrecarga muscular. Excelente complemento para melhorar a amplitude de movimento nos exercícios da musculação.',
+        musclesFocus: 'Ênfase: Mobilidade articular de coluna, quadril e cintura escapular.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 3–5 / 10 (Suave)' },
+          { label: 'Ritmo', value: 'Lento · Amplitude progressiva' },
+          { label: 'Acessórios', value: 'Rolo e Faixa Elástica' }
+        ],
+        phases: [
+          { name: 'Respiração', time: '05 min', effort: 'Leve', desc: 'Respiração e soltura inicial para preparar o corpo.' },
+          { name: 'Mobilidade de Coluna', time: '12 min', effort: 'Leve', desc: 'Movimentos de flexão, extensão e rotação para mobilizar a coluna.' },
+          { name: 'Mobilidade de Quadril', time: '12 min', effort: 'Moderado', desc: 'Abertura e alongamento ativo de quadril e membros inferiores.' },
+          { name: 'Ombros + Relaxamento', time: '16 min', effort: 'Leve', desc: 'Soltura de braços, ombros e costas (8 min) + relaxamento tranquilo (8 min).' }
+        ],
+        cautions: 'Respeitar os limites articulares de cada aluno sem forçar amplitudes dolorosas.'
+      },
+
+      'pilates-power': {
+        id: 'pilates-power',
+        modality: 'Mat Pilates',
+        shortTitle: 'CTRC Pilates Power',
+        fullTitle: 'MAT PILATES · PILATES POWER',
+        tagline: 'Desafio e força global',
+        unifiedCategory: 'POWER',
+        color: '#6D28D9', // Roxo Escuro
+        bgSoft: '#F5F3FF',
+        borderSoft: '#DDD6FE',
+        textDark: '#5B21B6',
+        duration: '45 min',
+        level: 'Intermediário / Avançado',
+        levelFilter: ['Intermediário', 'Avançado'],
+        goals: ['Força/Hipertrofia', 'Mobilidade/MindBody'],
+        shortSummary: 'Ritmo mais dinâmico com exercícios intermediários e avançados, faixa elástica e halter leve para força global.',
+        shortProfile: 'Intermediários e avançados que buscam força e resistência complementar no Pilates.',
+        shortGymSync: 'Exige musculatura global; contabilizar no volume semanal de treino de força.',
+        fullProposal: 'Sessão de ritmo mais dinâmico combinando exercícios intermediários e avançados com faixa elástica e halteres leves (bolinhas de 1kg) para desenvolver resistência muscular global com controle técnico.',
+        profileBullets: [
+          'Alunos intermediários e avançados que já dominam os princípios do Pilates.',
+          'Praticantes que buscam uma aula de Pilates mais intensa, dinâmica e desafiadora.',
+          'Quem deseja força global integrada à estabilidade e equilíbrio.'
+        ],
+        gymIntegration: 'Exige musculatura global (membros inferiores, superiores, costas e core). Contabilizar como estímulo complementar no volume semanal.',
+        musclesFocus: 'Ênfase: Resistência muscular global, equilíbrio e força de tronco.',
+        params: [
+          { label: 'Esforço (RPE)', value: 'RPE 6–8 / 10 (Intenso)' },
+          { label: 'Ritmo', value: 'Dinâmico · 10–12 reps' },
+          { label: 'Acessórios', value: 'Faixa Elástica e Halter Leve' }
+        ],
+        phases: [
+          { name: 'Respiração', time: '05 min', effort: 'Leve', desc: 'Respiração e ativação preparatória dos músculos.' },
+          { name: 'Bloco 1 (Inferiores & Faixa)', time: '10 min', effort: 'Moderado', desc: 'Agachamentos, elevação de quadril e exercícios com faixa elástica.' },
+          { name: 'Bloco 2 (Global & Sustentação)', time: '12 min', effort: 'Alto', desc: 'Combinação de braços, pernas, abdômen e sustentação corporal.' },
+          { name: 'Bloco 3 + Relaxamento', time: '18 min', effort: 'Alto → Leve', desc: 'Elevação lateral, equilíbrio e costas (10 min) + alongamento final (8 min).' }
+        ],
+        cautions: 'Manter a qualidade técnica do Pilates mesmo com o ritmo dinâmico e o uso de carga leve.'
+      },
+
+      // ==================== RITMOS / DANÇA ====================
+      'ritmos-base': {
+        id: 'ritmos-base',
+        modality: 'Ritmos/Dança',
+        shortTitle: 'CTRC Ritmos Base',
+        fullTitle: 'RITMOS · CTRC RITMOS BASE',
+        tagline: 'Inclusão, coordenação e diversão',
+        unifiedCategory: 'BASE',
+        color: '#F97316', // Coral / Laranja Claro
+        bgSoft: '#FFF7ED',
+        borderSoft: '#FED7AA',
+        textDark: '#C2410C',
+        duration: '45 min',
+        level: 'Iniciante',
+        levelFilter: ['Iniciante'],
+        goals: ['Dança/Social', 'Resistência/Cardio'],
+        shortSummary: 'Passos básicos e repetitivos de axé, pop, funk e sertanejo em blocos curtos para todos acompanharem.',
+        shortProfile: 'Iniciantes com pouca experiência em dança buscando coordenação e condicionamento gradual.',
+        shortGymSync: 'Estímulo cardio leve a moderado; porta de entrada que combina com qualquer treino.',
+        fullProposal: 'Passos básicos de cada ritmo organizados em blocos curtos com muita repetição para que todos acompanhem facilmente, desenvolvendo coordenação motora e confiança para dançar.',
+        profileBullets: [
+          'Alunos iniciantes ou com pouca experiência em aulas de dança.',
+          'Pessoas que buscam melhorar coordenação motora e condicionamento de forma leve e divertida.',
+          'Porta de entrada ideal para alunos novos se integrarem às coletivas.'
+        ],
+        gymIntegration: 'Estímulo cardiorrespiratório leve a moderado; combina com qualquer treino de musculação sem atrapalhar a recuperação.',
+        musclesFocus: 'Ênfase: Coordenação motora, ritmo e condicionamento aeróbico leve.',
+        params: [
+          { label: 'Intensidade', value: '60–70% FCmáx (Leve/Mod)' },
+          { label: 'Ritmo Musical', value: '100–125 BPM' },
+          { label: 'Complexidade', value: 'Baixa (Muita repetição)' }
+        ],
+        phases: [
+          { name: 'Aquecimento', time: '05 min', effort: 'Leve', desc: 'Movimentos articulares e passos básicos.' },
+          { name: 'Ritmo 1 (Axé / Pop)', time: '10 min', effort: 'Moderado', desc: 'Movimentos simples e repetitivos para ganhar confiança.' },
+          { name: 'Ritmo 2 (Funk / Sertanejo)', time: '10 min', effort: 'Moderado', desc: 'Exploração leve de coordenação e deslocamentos.' },
+          { name: 'Ritmo 3 + Volta à Calma', time: '20 min', effort: 'Mod → Leve', desc: 'Sequência de ritmos repetitivos (15 min) + música leve e respiração (5 min).' }
+        ],
+        cautions: 'Oferecer movimentos de baixo impacto como alternativa a saltos e respeitar o ritmo de cada aluno.'
+      },
+
+      'ritmos-cardio': {
+        id: 'ritmos-cardio',
+        modality: 'Ritmos/Dança',
+        shortTitle: 'CTRC Ritmos Cardio',
+        fullTitle: 'RITMOS · CTRC RITMOS CARDIO',
+        tagline: 'Gasto calórico e fôlego contínuo',
+        unifiedCategory: 'CARDIO',
+        color: '#E11D48', // Vermelho Vivo / Carmesim
+        bgSoft: '#FFF1F2',
+        borderSoft: '#FECDD3',
+        textDark: '#9F1239',
+        duration: '45 min',
+        level: 'Todos os níveis',
+        levelFilter: ['Iniciante', 'Intermediário', 'Avançado'],
+        goals: ['Emagrecimento/HIIT', 'Resistência/Cardio', 'Dança/Social'],
+        shortSummary: 'Músicas em sequência quase sem pausas, com passos simples e amplos para máximo gasto calórico e fôlego.',
+        shortProfile: 'Alunos que buscam emagrecimento, alto gasto calórico e resistência aeróbica dançando.',
+        shortGymSync: 'Cardio moderado a alto; ótimo complemento aeróbico pós-musculação.',
+        fullProposal: 'Músicas em sequência quase sem pausas, utilizando passos simples e amplos com músicas aceleradas para maximizar o condicionamento aeróbico e o gasto calórico.',
+        profileBullets: [
+          'Alunos com foco em emagrecimento e alto gasto calórico.',
+          'Praticantes que querem treinar cardio intenso sem precisar decorar coreografias complexas.',
+          'Todos os níveis (basta modular a amplitude dos movimentos).'
+        ],
+        gymIntegration: 'Estímulo cardiovascular moderado a alto. Excelente opção de cardio complementar após o treino de musculação.',
+        musclesFocus: 'Ênfase: Condicionamento aeróbico, gasto calórico e resistência de pernas.',
+        params: [
+          { label: 'Intensidade', value: '70–85% FCmáx (Mod/Alta)' },
+          { label: 'Ritmo Musical', value: '125–145 BPM' },
+          { label: 'Complexidade', value: 'Baixa a Média (Contínua)' }
+        ],
+        phases: [
+          { name: 'Aquecimento', time: '05 min', effort: 'Leve', desc: 'Progressão de movimentos e elevação gradual da intensidade.' },
+          { name: 'Bloco 1', time: '10 min', effort: 'Moderado', desc: 'Sequências contínuas de intensidade moderada.' },
+          { name: 'Bloco 2', time: '10 min', effort: 'Alto', desc: 'Músicas mais aceleradas e movimentos amplos.' },
+          { name: 'Bloco 3 + Volta à Calma', time: '20 min', effort: 'Alto → Leve', desc: 'Combinações dinâmicas com picos (15 min) + alongamento leve (5 min).' }
+        ],
+        cautions: 'Incentivar hidratação e redução de amplitude caso o aluno sinta fadiga excessiva.'
+      },
+
+      'ritmos-coreo': {
+        id: 'ritmos-coreo',
+        modality: 'Ritmos/Dança',
+        shortTitle: 'CTRC Ritmos Coreo',
+        fullTitle: 'RITMOS · CTRC RITMOS COREO',
+        tagline: 'Memória motora e expressão corporal',
+        unifiedCategory: 'COREO',
+        color: '#8B5CF6', // Violeta
+        bgSoft: '#F5F3FF',
+        borderSoft: '#DDD6FE',
+        textDark: '#5B21B6',
+        duration: '45 min',
+        level: 'Intermediário / Avançado',
+        levelFilter: ['Intermediário', 'Avançado'],
+        goals: ['Dança/Social'],
+        shortSummary: 'Construção didática de uma coreografia por partes ao longo da aula e do mês para expressão e memória motora.',
+        shortProfile: 'Alunos que gostam de desafios coreográficos, expressão corporal e aprendizado técnico.',
+        shortGymSync: 'Estímulo cardio moderado; totalmente compatível com treinos de força.',
+        fullProposal: 'Uma coreografia é ensinada e construída por partes ao longo da aula e do mês, desenvolvendo memória motora, musicalidade, precisão e expressão corporal.',
+        profileBullets: [
+          'Alunos que já têm facilidade com ritmo e gostam de aprender coreografias completas.',
+          'Praticantes que buscam desenvolver memória motora, agilidade e expressão.',
+          'Quem gosta de evolução contínua ao longo das semanas do mês.'
+        ],
+        gymIntegration: 'Estímulo cardiovascular moderado; compatível com qualquer treino de musculação.',
+        musclesFocus: 'Ênfase: Memória motora, coordenação fina, ritmo e expressão.',
+        params: [
+          { label: 'Intensidade', value: '65–80% FCmáx (Moderada)' },
+          { label: 'Ritmo Musical', value: '110–135 BPM' },
+          { label: 'Complexidade', value: 'Média a Alta (Por partes)' }
+        ],
+        phases: [
+          { name: 'Aquecimento', time: '05 min', effort: 'Leve', desc: 'Preparação corporal e percepção musical.' },
+          { name: 'Parte 1', time: '10 min', effort: 'Moderado', desc: 'Apresentação didática e repetição da primeira sequência.' },
+          { name: 'Parte 2', time: '10 min', effort: 'Moderado', desc: 'Inclusão de novos passos e combinações.' },
+          { name: 'Coreografia Completa + Volta à Calma', time: '20 min', effort: 'Alto → Leve', desc: 'União das sequências com a música (15 min) + relaxamento (5 min).' }
+        ],
+        cautions: 'Orientar alinhamento de joelhos e tornozelos nos giros e deslocamentos laterais.'
+      },
+
+      'ritmos-tematico': {
+        id: 'ritmos-tematico',
+        modality: 'Ritmos/Dança',
+        shortTitle: 'CTRC Ritmos Temático',
+        fullTitle: 'RITMOS · CTRC RITMOS TEMÁTICO',
+        tagline: 'Aulões, eventos e pertencimento',
+        unifiedCategory: 'TEMATICO',
+        color: '#CA8A04', // Amarelo / Ouro
+        bgSoft: '#FEFCE8',
+        borderSoft: '#FEF08A',
+        textDark: '#854D0E',
+        duration: '45 min',
+        level: 'Todos os níveis',
+        levelFilter: ['Iniciante', 'Intermediário', 'Avançado'],
+        goals: ['Dança/Social', 'Resistência/Cardio'],
+        shortSummary: 'Aula festiva por década, estilo musical ou data comemorativa, pensada para socialização, energia e convidados.',
+        shortProfile: 'Todos os níveis focados em socialização, diversão, eventos e energia coletiva.',
+        shortGymSync: 'Intensidade ondulada; compatível com qualquer dia de treino.',
+        fullProposal: 'Aula temática organizada por estilo musical, década ou data comemorativa, pensada para engajamento coletivo, pertencimento e participação de convidados.',
+        profileBullets: [
+          'Alunos de todos os níveis que buscam diversão, socialização e clima de evento.',
+          'Excelente indicação para alunos trazerem amigos/convidados ou quebrarem a rotina.',
+          'Coreografias acessíveis com músicas marcantes e conhecidas.'
+        ],
+        gymIntegration: 'Intensidade ondulada (60–85% FCmáx); compatível com qualquer treino de musculação.',
+        musclesFocus: 'Ênfase: Engajamento social, condicionamento leve/moderado e bem-estar.',
+        params: [
+          { label: 'Intensidade', value: '60–85% FCmáx (Ondulada)' },
+          { label: 'Ritmo Musical', value: '100–145 BPM (Sucessos)' },
+          { label: 'Complexidade', value: 'Variada e Acessível' }
+        ],
+        phases: [
+          { name: 'Abertura', time: '05 min', effort: 'Leve', desc: 'Apresentação do tema da aula e aquecimento.' },
+          { name: 'Bloco 1', time: '10 min', effort: 'Moderado', desc: 'Músicas conhecidas e movimentos acessíveis.' },
+          { name: 'Bloco 2', time: '10 min', effort: 'Alto', desc: 'Sequência com intensidade moderada a alta.' },
+          { name: 'Bloco Especial + Encerramento', time: '20 min', effort: 'Alto → Leve', desc: 'Músicas marcantes do tema (15 min) + interação final (5 min).' }
+        ],
+        cautions: 'Adaptar movimentos de impacto conforme a necessidade individual dos participantes.'
+      },
+
+      // ==================== ABDOMINAL ====================
+      'abd-core': {
+        id: 'abd-core',
+        modality: 'Abdominal',
+        shortTitle: 'Core & Controle',
+        fullTitle: 'ABDOMINAL · CORE & CONTROLE',
+        tagline: 'Força, estabilidade postural e resistência abdominal',
+        unifiedCategory: 'CORE',
+        color: '#334155', // Ardósia / Azul Aço
+        bgSoft: '#F1F5F9',
+        borderSoft: '#CBD5E1',
+        textDark: '#1E293B',
+        duration: '20–25 min',
+        level: 'Todos os níveis',
+        levelFilter: ['Iniciante', 'Intermediário', 'Avançado'],
+        goals: ['Força/Hipertrofia', 'Mobilidade/MindBody'],
+        shortSummary: 'Sessão objetiva de 20 min em 4 blocos (supra, infra/oblíquos, paravertebrais e pranchas) usando peso corporal.',
+        shortProfile: 'Iniciantes a avançados e alunos de musculação buscando fortalecer o core e melhorar postura.',
+        shortGymSync: 'Evitar fadiga intensa do core imediatamente antes de agachamento livre e terra; preferir pós-treino.',
+        fullProposal: 'Metodologia única em 4 blocos internos (Core Flexion, Core Control, Core Posture e Core Endurance) com 16 exercícios no peso corporal, priorizando qualidade técnica, controle lombopélvico e respiração.',
+        profileBullets: [
+          'Praticantes de musculação que buscam treinamento complementar rápido (20 min) para o core.',
+          'Alunos que desejam melhorar estabilidade vertebral, postura e resistência abdominal.',
+          'Iniciantes, intermediários, avançados e público sênior mediante regressões.'
+        ],
+        gymIntegration: 'Trabalha reto abdominal, oblíquos, extensores e estabilizadores. Evitar fadiga importante do core ANTES de exercícios livres pesados (agachamento, levantamento terra); preferir após a musculação ou em outro horário.',
+        musclesFocus: 'Ênfase: Reto abdominal (supra/infra), oblíquos, paravertebrais e estabilizadores.',
+        params: [
+          { label: 'Duração', value: '20–25 min (16 ciclos de 60s)' },
+          { label: 'Esforço (RPE)', value: 'RPE 4–8 / 10 (Ref. 6)' },
+          { label: 'Materiais', value: 'Apenas colchonete' }
+        ],
+        phases: [
+          { name: 'Preparação Geral', time: '02 min', effort: 'RPE 2–3', desc: 'Mobilidade leve, respiração e orientação postural.' },
+          { name: '01. Core Flexion (Supra)', time: '04 min', effort: 'RPE 5–7', desc: 'Flexão controlada do tronco (crunch, alcance) sem tracionar cervical.' },
+          { name: '02. Core Control (Infra/Oblíquos)', time: '04 min', effort: 'RPE 5–7', desc: 'Controle lombopélvico e rotacional (reverso, dead bug, bicicleta lenta).' },
+          { name: '03. Core Posture (Paravertebrais)', time: '04 min', effort: 'RPE 4–6', desc: 'Extensores e estabilidade (bird dog, extensão torácica, ponte).' },
+          { name: '04. Core Endurance + Relaxamento', time: '06 min', effort: 'RPE 5–8 → 1', desc: 'Isometrias (prancha frontal/lateral, hollow hold) + 2 min relaxamento.' }
+        ],
+        cautions: 'Considerar o volume semanal de core já feito no GAP, Mat Pilates e musculação. Evitar tração cervical e apneia.'
+      }
+    };
+
+    /**
+     * GRADE SEMANAL OFICIAL (1º TRIMESTRE/2027 - CTRC CRICIÚMA)
+     * Cada entrada aponta diretamente para a variação específica (formatId).
+     */
+    const SCHEDULE_DATA = [
+      // 06:00
+      { id: 's1', day: 'Segunda', time: '06:00', formatId: 'spin-endurance', teacher: 'Handro jr' },
+      { id: 's2', day: 'Segunda', time: '06:00', formatId: 'gap-force', teacher: 'Nathalia Stefani' },
+      { id: 's3', day: 'Terça', time: '06:00', formatId: 'pilates-mobilidade', teacher: 'Nathalia Stefani' },
+      { id: 's4', day: 'Terça', time: '06:00', formatId: 'spin-sprint', teacher: 'Handro jr' },
+      { id: 's5', day: 'Quarta', time: '06:00', formatId: 'spin-vibe-iniciante', teacher: 'Handro jr' },
+      { id: 's6', day: 'Quarta', time: '06:00', formatId: 'gap-burn', teacher: 'Nathalia Stefani' },
+      { id: 's7', day: 'Quinta', time: '06:00', formatId: 'pilates-flow', teacher: 'Nathalia Stefani' },
+      { id: 's8', day: 'Quinta', time: '06:00', formatId: 'spin-climb', teacher: 'Handro jr' },
+      { id: 's9', day: 'Sexta', time: '06:00', formatId: 'spin-mix', teacher: 'Handro jr' },
+      { id: 's10', day: 'Sexta', time: '06:00', formatId: 'gap-force', teacher: 'Nathalia Stefani' },
+
+      // 07:00
+      { id: 's11', day: 'Segunda', time: '07:00', formatId: 'jump-power', teacher: 'Nathalia Stefani' },
+      { id: 's12', day: 'Segunda', time: '07:00', formatId: 'spin-climb', teacher: 'Handro jr' },
+      { id: 's13', day: 'Terça', time: '07:00', formatId: 'spin-endurance', teacher: 'Handro jr' },
+      { id: 's14', day: 'Terça', time: '07:00', formatId: 'abd-core', teacher: 'Nathalia Stefani' },
+      { id: 's15', day: 'Quarta', time: '07:00', formatId: 'jump-flow', teacher: 'Nathalia Stefani' },
+      { id: 's16', day: 'Quarta', time: '07:00', formatId: 'spin-mix', teacher: 'Handro jr' },
+      { id: 's17', day: 'Quinta', time: '07:00', formatId: 'spin-sprint', teacher: 'Handro jr' },
+      { id: 's18', day: 'Quinta', time: '07:00', formatId: 'abd-core', teacher: 'Nathalia Stefani' },
+      { id: 's19', day: 'Sexta', time: '07:00', formatId: 'jump-rhythm', teacher: 'Nathalia Stefani' },
+      { id: 's20', day: 'Sexta', time: '07:00', formatId: 'spin-vibe-iniciante', teacher: 'Handro jr' },
+
+      // 08:00
+      { id: 's21', day: 'Segunda', time: '08:00', formatId: 'pilates-fundamentos', teacher: 'Nathalia Stefani' },
+      { id: 's22', day: 'Terça', time: '08:00', formatId: 'ritmos-base', teacher: 'Nathalia Stefani' },
+      { id: 's23', day: 'Quarta', time: '08:00', formatId: 'pilates-core', teacher: 'Nathalia Stefani' },
+      { id: 's24', day: 'Quinta', time: '08:00', formatId: 'ritmos-cardio', teacher: 'Nathalia Stefani' },
+      { id: 's25', day: 'Sexta', time: '08:00', formatId: 'pilates-power', teacher: 'Nathalia Stefani' },
+
+      // 17:00
+      { id: 's26', day: 'Segunda', time: '17:00', formatId: 'ritmos-coreo', teacher: 'Carlos Persico' },
+      { id: 's27', day: 'Terça', time: '17:00', formatId: 'pilates-mobilidade', teacher: 'Carlos Persico' },
+      { id: 's28', day: 'Quarta', time: '17:00', formatId: 'ritmos-base', teacher: 'Carlos Persico' },
+      { id: 's29', day: 'Quinta', time: '17:00', formatId: 'pilates-flow', teacher: 'Carlos Persico' },
+      { id: 's30', day: 'Sexta', time: '17:00', formatId: 'jump-rhythm', teacher: 'Carlos Persico' },
+
+      // 18:00
+      { id: 's31', day: 'Segunda', time: '18:00', formatId: 'spin-climb', teacher: 'Handro jr' },
+      { id: 's32', day: 'Segunda', time: '18:00', formatId: 'gap-burn', teacher: 'Carlos Persico' },
+      { id: 's33', day: 'Terça', time: '18:00', formatId: 'ritmos-coreo', teacher: 'Carlos Persico' },
+      { id: 's34', day: 'Terça', time: '18:00', formatId: 'spin-mix', teacher: 'Handro jr' },
+      { id: 's35', day: 'Quarta', time: '18:00', formatId: 'spin-endurance', teacher: 'Handro jr' },
+      { id: 's36', day: 'Quarta', time: '18:00', formatId: 'gap-force', teacher: 'Carlos Persico' },
+      { id: 's37', day: 'Quinta', time: '18:00', formatId: 'ritmos-tematico', teacher: 'Carlos Persico' },
+      { id: 's38', day: 'Quinta', time: '18:00', formatId: 'spin-sprint', teacher: 'Handro jr' },
+      { id: 's39', day: 'Sexta', time: '18:00', formatId: 'spin-vibe-iniciante', teacher: 'Handro jr' },
+      { id: 's40', day: 'Sexta', time: '18:00', formatId: 'gap-burn', teacher: 'Carlos Persico' },
+
+      // 19:00
+      { id: 's41', day: 'Segunda', time: '19:00', formatId: 'jump-power', teacher: 'Carlos Persico' },
+      { id: 's42', day: 'Terça', time: '19:00', formatId: 'spin-endurance', teacher: 'Handro jr' },
+      { id: 's43', day: 'Quarta', time: '19:00', formatId: 'jump-power', teacher: 'Carlos Persico' },
+      { id: 's44', day: 'Quinta', time: '19:00', formatId: 'spin-vibe-iniciante', teacher: 'Handro jr' },
+      { id: 's45', day: 'Sexta', time: '19:00', formatId: 'ritmos-tematico', teacher: 'Carlos Persico' },
+
+      // 19:30
+      { id: 's46', day: 'Segunda', time: '19:30', formatId: 'spin-sprint', teacher: 'Handro jr' },
+      { id: 's47', day: 'Terça', time: '19:30', formatId: 'abd-core', teacher: 'Carlos Persico' },
+      { id: 's48', day: 'Quarta', time: '19:30', formatId: 'spin-climb', teacher: 'Handro jr' },
+      { id: 's49', day: 'Quinta', time: '19:30', formatId: 'abd-core', teacher: 'Carlos Persico' },
+      { id: 's50', day: 'Sexta', time: '19:30', formatId: 'spin-mix', teacher: 'Handro jr' },
+
+      // 20:00
+      { id: 's51', day: 'Segunda', time: '20:00', formatId: 'pilates-fundamentos', teacher: 'Carlos Persico' },
+      { id: 's52', day: 'Terça', time: '20:00', formatId: 'jump-rhythm', teacher: 'Carlos Persico' },
+      { id: 's53', day: 'Quarta', time: '20:00', formatId: 'pilates-core', teacher: 'Carlos Persico' },
+      { id: 's54', day: 'Quinta', time: '20:00', formatId: 'jump-flow', teacher: 'Carlos Persico' },
+      { id: 's55', day: 'Sexta', time: '20:00', formatId: 'pilates-power', teacher: 'Carlos Persico' }
+    ];
+
+    // CONSTANTES DE FILTRO E ORDEM
+    const DAYS_LIST = [
+      { key: 'TODOS', label: 'Toda a Semana', short: 'Todos' },
+      { key: 'Segunda', label: 'Segunda-feira', short: 'Seg' },
+      { key: 'Terça', label: 'Terça-feira', short: 'Ter' },
+      { key: 'Quarta', label: 'Quarta-feira', short: 'Qua' },
+      { key: 'Quinta', label: 'Quinta-feira', short: 'Qui' },
+      { key: 'Sexta', label: 'Sexta-feira', short: 'Sex' }
+    ];
+
+    const TIME_SLOTS = ['06:00', '07:00', '08:00', '17:00', '18:00', '19:00', '19:30', '20:00'];
+
+    const MODALITIES_LIST = ['Todas', 'Spinning', 'GAP', 'Jump', 'Mat Pilates', 'Ritmos/Dança', 'Abdominal'];
+
+    const GOALS_LIST = [
+      { key: 'Todos', label: 'Todos objetivos' },
+      { key: 'Resistência/Cardio', label: 'Resistência / Cardio' },
+      { key: 'Força/Hipertrofia', label: 'Força / Hipertrofia' },
+      { key: 'Emagrecimento/HIIT', label: 'Emagrecimento / HIIT' },
+      { key: 'Mobilidade/MindBody', label: 'Mobilidade / MindBody' },
+      { key: 'Dança/Social', label: 'Dança / Social' }
+    ];
+
+    const LEVELS_LIST = ['Todos', 'Iniciante', 'Intermediário', 'Avançado'];
+
+    // ESTADO DA APLICAÇÃO
+    const state = {
+      selectedDay: 'TODOS',
+      selectedModality: 'Todas',
+      selectedGoal: 'Todos',
+      selectedLevel: 'Todos',
+      searchQuery: '',
+      activeScheduleItem: null,
+      activeFormatId: null
+    };
+
+    // Detecta o dia atual da semana para dar um selo "Hoje" na aba correspondente
+    function getTodayDayName() {
+      const map = { 1: 'Segunda', 2: 'Terça', 3: 'Quarta', 4: 'Quinta', 5: 'Sexta' };
+      return map[new Date().getDay()] || null;
+    }
+
+    // ==================== RENDERIZAÇÃO DE FILTROS ====================
+    function renderFilters() {
+      const todayName = getTodayDayName();
+
+      // 1. Dias da Semana
+      const dayContainer = document.getElementById('dayTabsContainer');
+      dayContainer.innerHTML = DAYS_LIST.map(d => {
+        const isActive = state.selectedDay === d.key;
+        const isToday = d.key === todayName;
+        return `
+          <button
+            onclick="setFilter('selectedDay', '${d.key}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
+              isActive
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
+            }"
+          >
+            <span class="sm:hidden">${d.short}</span>
+            <span class="hidden sm:inline">${d.label}</span>
+            ${isToday ? `<span class="px-1.5 py-0.2 rounded-full text-[9px] uppercase tracking-wider font-extrabold ${isActive ? 'bg-blue-500 text-white' : 'bg-blue-100 text-blue-700'}">Hoje</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // 2. Modalidades
+      const modContainer = document.getElementById('modalityFilters');
+      modContainer.innerHTML = MODALITIES_LIST.map(m => {
+        const isActive = state.selectedModality === m;
+        return `
+          <button
+            onclick="setFilter('selectedModality', '${m}')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              isActive
+                ? 'bg-blue-600 text-white shadow-2xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+            }"
+          >
+            ${m}
+          </button>
+        `;
+      }).join('');
+
+      // 3. Objetivos
+      const goalContainer = document.getElementById('goalFilters');
+      goalContainer.innerHTML = GOALS_LIST.map(g => {
+        const isActive = state.selectedGoal === g.key;
+        return `
+          <button
+            onclick="setFilter('selectedGoal', '${g.key}')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer border ${
+              isActive
+                ? 'bg-slate-800 text-white border-slate-800'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+            }"
+          >
+            ${g.label}
+          </button>
+        `;
+      }).join('');
+
+      // 4. Níveis
+      const levelContainer = document.getElementById('levelFilters');
+      levelContainer.innerHTML = LEVELS_LIST.map(l => {
+        const isActive = state.selectedLevel === l;
+        return `
+          <button
+            onclick="setFilter('selectedLevel', '${l}')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer border ${
+              isActive
+                ? 'bg-emerald-700 text-white border-emerald-700'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+            }"
+          >
+            ${l === 'Todos' ? 'Todos os níveis' : l}
+          </button>
+        `;
+      }).join('');
+
+      // Exibir ou ocultar botões de limpar filtros
+      const hasActiveFilters =
+        state.selectedDay !== 'TODOS' ||
+        state.selectedModality !== 'Todas' ||
+        state.selectedGoal !== 'Todos' ||
+        state.selectedLevel !== 'Todos' ||
+        state.searchQuery.trim() !== '';
+
+      const btnDesktop = document.getElementById('btnResetDesktop');
+      const btnMobile = document.getElementById('btnResetMobile');
+      if (hasActiveFilters) {
+        btnDesktop.classList.remove('hidden');
+        btnDesktop.classList.add('inline-flex');
+        btnMobile.classList.remove('hidden');
+      } else {
+        btnDesktop.classList.add('hidden');
+        btnDesktop.classList.remove('inline-flex');
+        btnMobile.classList.add('hidden');
+      }
+    }
+
+    function setFilter(key, value) {
+      state[key] = value;
+      renderFilters();
+      renderSchedule();
+    }
+
+    function resetFilters() {
+      state.selectedDay = 'TODOS';
+      state.selectedModality = 'Todas';
+      state.selectedGoal = 'Todos';
+      state.selectedLevel = 'Todos';
+      state.searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      renderFilters();
+      renderSchedule();
+    }
+
+    // ==================== FILTRAGEM & RENDERIZAÇÃO DA GRADE ====================
+    function getFilteredSchedule() {
+      const q = state.searchQuery.toLowerCase().trim();
+
+      return SCHEDULE_DATA.filter(item => {
+        const fmt = FORMATS_DB[item.formatId];
+        if (!fmt) return false;
+
+        if (state.selectedDay !== 'TODOS' && item.day !== state.selectedDay) return false;
+        if (state.selectedModality !== 'Todas' && fmt.modality !== state.selectedModality) return false;
+        if (state.selectedGoal !== 'Todos' && !fmt.goals.includes(state.selectedGoal)) return false;
+        if (state.selectedLevel !== 'Todos' && !fmt.levelFilter.includes(state.selectedLevel)) return false;
+
+        if (q) {
+          const searchable = `${fmt.modality} ${fmt.shortTitle} ${item.teacher} ${fmt.tagline} ${fmt.shortSummary} ${item.day} ${item.time}`.toLowerCase();
+          if (!searchable.includes(q)) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function renderSchedule() {
+      const filtered = getFilteredSchedule();
+      const container = document.getElementById('scheduleContainer');
+      const emptyState = document.getElementById('emptyState');
+      const countEl = document.getElementById('resultsCount');
+
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'aula' : 'aulas'}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      // MODO 1: DIA ESPECÍFICO SELECIONADO (Lista limpa cronológica focada no dia)
+      if (state.selectedDay !== 'TODOS') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${filtered.map(item => createClassCardHTML(item, false)).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // MODO 2: TODA A SEMANA (Agrupado por Faixa de Horário para consulta imediata na sala)
+      const weekdays = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'];
+      const todayName = getTodayDayName();
+
+      let html = '';
+      TIME_SLOTS.forEach(time => {
+        const slotItems = filtered.filter(i => i.time === time);
+        if (slotItems.length === 0) return;
+
+        // Determina se é turno Manhã ou Noite para separador visual sutil
+        const isEveningStart = time === '17:00';
+        if (isEveningStart) {
+          html += `
+            <div class="pt-3 pb-1 flex items-center gap-3">
+              <div class="h-px flex-1 bg-slate-200"></div>
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <i class="ph ph-moon-stars text-sm"></i> Turno Noite
+              </span>
+              <div class="h-px flex-1 bg-slate-200"></div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <!-- Cabeçalho da Faixa de Horário -->
+            <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="ph ph-clock text-blue-400 text-base"></i>
+                <span class="text-sm font-extrabold tracking-tight">${time}</span>
+              </div>
+              <span class="text-[11px] text-slate-300 font-medium">
+                ${slotItems.length} ${slotItems.length === 1 ? 'aula na semana' : 'aulas na semana'}
+              </span>
+            </div>
+
+            <!-- Grid Responsivo dos Dias da Semana -->
+            <div class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              ${weekdays.map(day => {
+                const dayItems = slotItems.filter(i => i.day === day);
+                const isToday = day === todayName;
+                if (dayItems.length === 0) {
+                  return `
+                    <div class="hidden lg:flex flex-col justify-center items-center rounded-xl border border-dashed border-slate-200/80 bg-slate-50/50 p-3 text-center min-h-[104px]">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${day}</span>
+                      <span class="text-[11px] text-slate-300 mt-1">—</span>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between px-1">
+                      <span class="text-[11px] font-extrabold uppercase tracking-wider ${isToday ? 'text-blue-600' : 'text-slate-500'}">
+                        ${day}
+                      </span>
+                      ${isToday ? '<span class="w-1.5 h-1.5 rounded-full bg-blue-600" title="Hoje"></span>' : ''}
+                    </div>
+                    ${dayItems.map(item => createClassCardHTML(item, true)).join('')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    /**
+     * GERA O CARD LIMPO DA AULA NA GRADE
+     * Sem pilares genéricos em vermelho (CARDIO, FORÇA, etc.) e com destaque direto para a modalidade específica.
+     */
+    function createClassCardHTML(item, compactMode) {
+      const fmt = FORMATS_DB[item.formatId];
+
+      // Badge de nível com cores sutis e legíveis
+      let levelBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+      if (fmt.level.includes('Iniciante') && !fmt.level.includes('Avançado')) {
+        levelBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      } else if (fmt.level.includes('Intermediário') || fmt.level.includes('Avançado')) {
+        levelBadgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+
+      return `
+        <div
+          onclick="openDetailModal('${item.id}', '${fmt.id}')"
+          onmouseenter="showQuickPreview(event, '${item.id}')"
+          onmousemove="moveQuickPreview(event)"
+          onmouseleave="hideQuickPreview()"
+          style="border-left: 4px solid ${fmt.color};"
+          class="class-card group relative bg-white rounded-xl border border-slate-200/90 p-3 cursor-pointer flex flex-col justify-between select-none"
+        >
+          <div>
+            <!-- Linha Superior: Horário (no modo dia) + Aula Mãe + Botão Resumo Mobile -->
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${!compactMode ? `<span class="text-xs font-extrabold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">${item.time}</span>` : ''}
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
+                  ${fmt.modality}
+                </span>
+              </div>
+
+              <!-- Botão de Resumo Rápido para toque no Mobile -->
+              <button
+                type="button"
+                onclick="event.stopPropagation(); openMobilePreview('${item.id}')"
+                class="sm:hidden p-1.5 -mr-1 -mt-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 active:bg-slate-200"
+                title="Resumo rápido da aula"
+                aria-label="Ver resumo rápido"
+              >
+                <i class="ph ph-eye text-base"></i>
+              </button>
+            </div>
+
+            <!-- Nome da Modalidade Específica em Destaque -->
+            <h3
+              style="color: ${fmt.color};"
+              class="text-sm font-extrabold leading-snug tracking-tight group-hover:underline decoration-2 underline-offset-2"
+            >
+              ${fmt.shortTitle}
+            </h3>
+
+            <!-- Subtítulo direto da proposta (1 linha) -->
+            <p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+              ${fmt.tagline}
+            </p>
+          </div>
+
+          <!-- Rodapé do Card: Professor(a) e Nível -->
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-medium text-slate-600 flex items-center gap-1 truncate">
+              <i class="ph ph-user text-slate-400 text-xs shrink-0"></i>
+              <span class="truncate">${item.teacher}</span>
+            </span>
+
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${levelBadgeClass}">
+              ${fmt.level}
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== HOVER PREVIEW RÁPIDO (DESKTOP) ====================
+    const popoverEl = document.getElementById('quickPreviewPopover');
+
+    function showQuickPreview(event, scheduleId) {
+      // Não exibe popover flutuante em telas touch pequenas
+      if (window.innerWidth < 640) return;
+
+      const item = SCHEDULE_DATA.find(s => s.id === scheduleId);
+      if (!item) return;
+      const fmt = FORMATS_DB[item.formatId];
+
+      document.getElementById('qpDot').style.backgroundColor = fmt.color;
+      document.getElementById('qpTitle').textContent = `${fmt.modality} · ${fmt.shortTitle}`;
+      document.getElementById('qpSubtitle').textContent = `${item.day} às ${item.time} · Prof. ${item.teacher} (${fmt.duration})`;
+      document.getElementById('qpLevel').textContent = fmt.level;
+      document.getElementById('qpSummary').textContent = fmt.shortSummary;
+      document.getElementById('qpProfile').textContent = fmt.shortProfile;
+      document.getElementById('qpGymSync').textContent = fmt.shortGymSync;
+      document.getElementById('qpMetrics').textContent = fmt.params.map(p => p.value).slice(0, 2).join(' · ');
+
+      popoverEl.classList.remove('opacity-0');
+      popoverEl.classList.add('opacity-100');
+      moveQuickPreview(event);
+    }
+
+    function moveQuickPreview(event) {
+      if (window.innerWidth < 640) return;
+
+      const pad = 16;
+      const popRect = popoverEl.getBoundingClientRect();
+      let left = event.clientX + 16;
+      let top = event.clientY + 16;
+
+      // Evita sair pela direita
+      if (left + popRect.width > window.innerWidth - pad) {
+        left = event.clientX - popRect.width - 16;
+      }
+      // Evita sair por baixo
+      if (top + popRect.height > window.innerHeight - pad) {
+        top = window.innerHeight - popRect.height - pad;
+      }
+      if (top < pad) top = pad;
+
+      popoverEl.style.left = `${left}px`;
+      popoverEl.style.top = `${top}px`;
+    }
+
+    function hideQuickPreview() {
+      popoverEl.classList.remove('opacity-100');
+      popoverEl.classList.add('opacity-0');
+    }
+
+    // ==================== PREVIEW RÁPIDO MOBILE (BOTTOM SHEET) ====================
+    function openMobilePreview(scheduleId) {
+      const item = SCHEDULE_DATA.find(s => s.id === scheduleId);
+      if (!item) return;
+      const fmt = FORMATS_DB[item.formatId];
+
+      document.getElementById('mpHeaderBar').style.backgroundColor = fmt.color;
+      document.getElementById('mpMeta').textContent = `${item.day} · ${item.time} · Prof. ${item.teacher}`;
+      document.getElementById('mpTitle').textContent = `${fmt.modality} · ${fmt.shortTitle}`;
+      document.getElementById('mpSummary').textContent = fmt.shortSummary;
+      document.getElementById('mpProfile').textContent = fmt.shortProfile;
+      document.getElementById('mpGymSync').textContent = fmt.shortGymSync;
+
+      document.getElementById('mpBadges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${fmt.level}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${fmt.duration}</span>
+        ${fmt.goals.map(g => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">${g}</span>`).join('')}
+      `;
+
+      const openFullBtn = document.getElementById('mpOpenFullBtn');
+      openFullBtn.onclick = () => {
+        closeMobilePreview();
+        openDetailModal(item.id, fmt.id);
+      };
+
+      const sheet = document.getElementById('mobilePreviewSheet');
+      sheet.classList.remove('hidden');
+      sheet.classList.add('flex');
+    }
+
+    function closeMobilePreview() {
+      const sheet = document.getElementById('mobilePreviewSheet');
+      sheet.classList.add('hidden');
+      sheet.classList.remove('flex');
+    }
+
+    // ==================== MODAL DE DETALHES & NAVEGAÇÃO ENTRE VARIAÇÕES ====================
+    function openDetailModal(scheduleId, formatId) {
+      hideQuickPreview();
+
+      state.activeScheduleItem = scheduleId ? SCHEDULE_DATA.find(s => s.id === scheduleId) : null;
+      state.activeFormatId = formatId || (state.activeScheduleItem ? state.activeScheduleItem.formatId : null);
+
+      renderModalContent();
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function switchModalVariation(newFormatId) {
+      // Ao trocar de variação dentro do modal, verifica se existe um horário correspondente ou limpa o contexto específico de horário único
+      state.activeFormatId = newFormatId;
+      if (state.activeScheduleItem && state.activeScheduleItem.formatId !== newFormatId) {
+        state.activeScheduleItem = null;
+      }
+      renderModalContent();
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderModalContent() {
+      const fmt = FORMATS_DB[state.activeFormatId];
+      if (!fmt) return;
+
+      // Cabeçalho colorido com identidade da modalidade específica
+      const banner = document.getElementById('modalColorBanner');
+      banner.style.backgroundColor = fmt.color;
+
+      document.getElementById('modalClassFamily').textContent = fmt.modality;
+      document.getElementById('modalLevelBadge').textContent = fmt.level;
+      document.getElementById('modalFormatTitle').textContent = fmt.shortTitle;
+      document.getElementById('modalFormatTagline').textContent = fmt.tagline;
+
+      // Contexto de horário (se clicou direto de um slot da grade)
+      const contextEl = document.getElementById('modalScheduleContext');
+      if (state.activeScheduleItem) {
+        contextEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 font-bold">
+            <i class="ph ph-calendar-blank text-sm"></i> ${state.activeScheduleItem.day} às ${state.activeScheduleItem.time}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <i class="ph ph-chalkboard-teacher text-sm"></i> Prof. ${state.activeScheduleItem.teacher}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <i class="ph ph-hourglass text-sm"></i> ${fmt.duration}
+          </span>
+        `;
+      } else {
+        const occurrences = SCHEDULE_DATA.filter(s => s.formatId === fmt.id);
+        contextEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 font-semibold">
+            <i class="ph ph-clock text-sm"></i> Duração: ${fmt.duration}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <i class="ph ph-calendar-check text-sm"></i> ${occurrences.length > 0 ? `${occurrences.length} horários na semana` : 'Formato especial / sob demanda'}
+          </span>
+        `;
+      }
+
+      // Navegação entre variações da mesma aula (ex: todos os formatos de Spinning, ou GAP, ou Jump, etc.)
+      document.getElementById('modalSiblingFamilyName').textContent = fmt.modality;
+      const siblingFormats = Object.values(FORMATS_DB).filter(f => f.modality === fmt.modality);
+      const navContainer = document.getElementById('modalVariationsNav');
+
+      navContainer.innerHTML = siblingFormats.map(sib => {
+        const isCurrent = sib.id === fmt.id;
+        return `
+          <button
+            onclick="switchModalVariation('${sib.id}')"
+            style="${isCurrent ? `background-color: ${sib.color}; border-color: ${sib.color}; color: #fff;` : ''}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer ${
+              isCurrent
+                ? 'shadow-xs'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
+            }"
+          >
+            ${!isCurrent ? `<span class="w-2 h-2 rounded-full" style="background-color: ${sib.color};"></span>` : ''}
+            <span>${sib.shortTitle.replace('CTRC ', '')}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Corpo do modal
+      document.getElementById('modalProposal').textContent = fmt.fullProposal;
+
+      document.getElementById('modalProfileList').innerHTML = fmt.profileBullets.map(b => `
+        <li class="flex items-start gap-2">
+          <i class="ph-fill ph-check-circle text-emerald-600 text-sm mt-0.5 shrink-0"></i>
+          <span>${b}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('modalGymIntegration').textContent = fmt.gymIntegration;
+      document.getElementById('modalMusclesTag').textContent = fmt.musclesFocus;
+
+      // Parâmetros técnicos
+      document.getElementById('modalParamsGrid').innerHTML = fmt.params.map(p => `
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${p.label}</span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 block">${p.value}</span>
+        </div>
+      `).join('');
+
+      // Dinâmica / Blocos
+      document.getElementById('modalPhasesList').innerHTML = fmt.phases.map((ph, idx) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-white border border-slate-200/90 rounded-xl p-3">
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+              ${idx + 1}
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-900">${ph.name}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.2 rounded-md bg-slate-100 text-slate-600">${ph.time}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5 leading-snug">${ph.desc}</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-50 text-slate-500 border border-slate-200 self-start sm:self-center shrink-0">
+            ${ph.effort}
+          </span>
+        </div>
+      `).join('');
+
+      document.getElementById('modalCautions').textContent = fmt.cautions;
+
+      // Dias e horários em que esta variação acontece na grade
+      const occurrences = SCHEDULE_DATA.filter(s => s.formatId === fmt.id);
+      const occContainer = document.getElementById('modalWeeklyOccurrences');
+      if (occurrences.length === 0) {
+        occContainer.innerHTML = `
+          <span class="text-xs text-slate-500 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">
+            Formato previsto no plano técnico (utilizado em aulões especiais ou substituições programadas).
+          </span>
+        `;
+      } else {
+        occContainer.innerHTML = occurrences.map(occ => {
+          const isCurrentSlot = state.activeScheduleItem && state.activeScheduleItem.id === occ.id;
+          return `
+            <button
+              onclick="openDetailModal('${occ.id}', '${fmt.id}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-1.5 cursor-pointer ${
+                isCurrentSlot
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+              }"
+            >
+              <i class="ph ph-clock text-xs ${isCurrentSlot ? 'text-blue-400' : 'text-slate-400'}"></i>
+              <span>${occ.day} · ${occ.time}</span>
+              <span class="text-[10px] opacity-75">(${occ.teacher.split(' ')[0]})</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== EVENTOS GLOBAIS ====================
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderFilters();
+      renderSchedule();
+    });
+
+    // Fechar modais com tecla ESC ou clique fora
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeMobilePreview();
+      }
+    });
+
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') {
+        closeDetailModal();
+      }
+    });
+
+    document.getElementById('mobilePreviewSheet').addEventListener('click', (e) => {
+      if (e.target.id === 'mobilePreviewSheet') {
+        closeMobilePreview();
+      }
+    });
+
+    // INICIALIZAÇÃO
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFilters();
+      renderSchedule();
+    });
+  </script>
+</body>
+</html>
