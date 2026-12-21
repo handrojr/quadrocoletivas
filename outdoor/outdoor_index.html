@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTRC Outdoor · Próximas Aulas & Materiais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Space+Grotesk:wght@300;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #ff1e2d;
+      --red-deep: #6a0410;
+      --neon: #ff4d5a;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-elastic: cubic-bezier(0.22, 1.58, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #050507;
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      user-select: none;
+    }
+
+    .bg-zoom {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.9s var(--ease-out);
+      transform: scale(1);
+    }
+    .bg-zoom.zoomed { transform: scale(1.22); }
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(clamp(65px, 11vw, 150px));
+      mix-blend-mode: screen;
+      opacity: 0.42;
+    }
+    .g1 { width: 54vw; height: 54vw; left: -14vw; top: -16vw; background: radial-gradient(circle, var(--red), transparent 70%); animation: d1 16s ease-in-out infinite alternate; }
+    .g2 { width: 48vw; height: 48vw; right: -12vw; bottom: -18vw; background: radial-gradient(circle, var(--red-deep), transparent 72%); animation: d2 20s ease-in-out infinite alternate; }
+    .g3 { width: 38vw; height: 38vw; left: 38%; top: 16%; background: radial-gradient(circle, rgba(255,60,90,0.55), transparent 70%); animation: d3 12s ease-in-out infinite alternate; }
+    @keyframes d1 { from { transform: translate(0,0) scale(1); } to { transform: translate(12vw,9vh) scale(1.16); } }
+    @keyframes d2 { from { transform: translate(0,0) rotate(0); } to { transform: translate(-10vw,-10vh) rotate(22deg); } }
+    @keyframes d3 { from { transform: translate(-8%,0) scale(0.92); } to { transform: translate(10%,7vh) scale(1.14); } }
+
+    .bg-shape {
+      position: absolute;
+      border: clamp(8px, 1.4vw, 20px) solid rgba(255, 30, 60, 0.14);
+      border-radius: 26px;
+      filter: blur(5px);
+      animation: rotSlow 34s linear infinite;
+    }
+    .s1 { width: 42vw; height: 42vw; right: -10vw; top: -12vw; }
+    .s2 { width: 30vw; height: 30vw; left: -8vw; bottom: -10vw; animation-direction: reverse; }
+    @keyframes rotSlow { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+    
+
+    .fg-graphics {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .glyph {
+      position: absolute;
+      color: var(--neon);
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(14px, 1.8vw, 24px);
+      text-shadow: 0 0 12px var(--red);
+      transform: scale(0);
+      transition: transform 0.65s var(--ease-elastic);
+    }
+    .glyph.on { transform: scale(1); }
+    .glyph.g-tl { left: 3.5vw; top: 8vh; }
+    .glyph.g-tr { right: 3.5vw; top: 8vh; }
+    .glyph.g-bl { left: 4vw; bottom: 7vh; }
+    .glyph.g-br { right: 4vw; bottom: 7vh; }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vw, 44px);
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 52px);
+      transition: transform 0.72s var(--ease-out);
+      transform: translateX(110vw);
+      opacity: 1;
+    }
+    .layer.active { transform: translate(0, 0); }
+    .layer.exit-left { transform: translateX(-115vw); opacity: 1; }
+    .layer.exit-up { transform: translateY(-115vh); opacity: 1; }
+
+    .kicker {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--neon);
+      font-size: clamp(13px, 1.8vw, 24px);
+    }
+    .hero-time {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: clamp(58px, 15vw, 185px);
+      line-height: 0.92;
+      text-shadow: 0 0 38px rgba(255, 30, 60, 0.72);
+    }
+    .hero-time.docked {
+      font-size: clamp(22px, 3.4vw, 44px);
+      line-height: 1;
+    }
+    .slot-header {
+      position: absolute;
+      top: clamp(18px, 4vh, 42px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.65s var(--ease-out);
+    }
+    .mods-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 4vw, 56px);
+      width: 100%;
+      max-width: 1240px;
+    }
+    .mod-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      transition: transform 0.7s var(--ease-out);
+    }
+    .mod-box.pump { animation: pumpIn 0.68s var(--ease-elastic) forwards; }
+    @keyframes pumpIn {
+      0% { transform: scale(0.25); }
+      65% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    .mod-box.docked-left { transform: translateX(-18vw) scale(0.72); }
+    .mod-box.pushed-away { transform: translateX(120vw) scale(0.7); }
+    .mod-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: clamp(32px, 7.6vw, 112px);
+      line-height: 0.96;
+      text-shadow: 0 0 28px rgba(255, 30, 60, 0.75);
+    }
+    .burst-wrap {
+      position: absolute;
+      inset: -18px;
+      pointer-events: none;
+    }
+    .burst-dot {
+      position: absolute;
+      color: var(--neon);
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(14px, 2vw, 26px);
+      transform: scale(0);
+      transition: transform 0.55s var(--ease-elastic);
+    }
+    .burst-dot.show { transform: scale(1); }
+
+    .detail-top-right {
+      position: absolute;
+      top: clamp(18px, 4vh, 42px);
+      right: clamp(20px, 4vw, 52px);
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(28px, 5vw, 68px);
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 24px var(--red);
+      border-bottom: 3px solid var(--neon);
+      padding-bottom: 2px;
+    }
+    .detail-body {
+      width: 100%;
+      max-width: 1120px;
+      align-self: flex-start;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.8vh, 20px);
+    }
+    .detail-mod {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: clamp(44px, 9.8vw, 142px);
+      line-height: 0.92;
+      text-shadow: 0 0 34px rgba(255, 30, 60, 0.8);
+    }
+    .detail-type {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(22px, 4vw, 54px);
+      letter-spacing: 0.14em;
+      color: var(--neon);
+      -webkit-text-stroke: 0.6px rgba(255,255,255,0.45);
+    }
+    .detail-invite {
+      font-size: clamp(20px, 3.3vw, 44px);
+      line-height: 1.22;
+      font-weight: 500;
+      max-width: 960px;
+    }
+    .detail-meta {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(16px, 2.5vw, 32px);
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.88);
+    }
+
+    .media-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #040406;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(100vh);
+      transition: transform 0.78s var(--ease-out);
+    }
+    .media-layer.open { transform: translateY(0); }
+    .media-layer.close-up { transform: translateY(-100vh); }
+    .media-embed {
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      background: #000;
+      display: none;
+    }
+    .media-embed.active { display: block; }
+    .transition-card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: radial-gradient(circle at 50% 50%, rgba(255,23,68,0.28), #050507 72%);
+      z-index: 2;
+      transition: transform 0.65s var(--ease-out);
+    }
+    .transition-card.slide-out { transform: translateX(-110vw); }
+  </style>
+</head>
+<body>
+  <div class="bg-zoom" id="bgZoom">
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+    <div class="glow g3"></div>
+    <div class="bg-shape s1"></div>
+    <div class="bg-shape s2"></div>
+  </div>
+  
+
+  <div class="fg-graphics">
+    <div class="glyph g-tl" id="glTL">✦ COLETIVAS · AO VIVO</div>
+    <div class="glyph g-tr" id="glTR">>> CTRC</div>
+    <div class="glyph g-bl" id="glBL">+ AO VIVO</div>
+    <div class="glyph g-br" id="glBR">✦</div>
+  </div>
+
+  <main class="stage" id="stage">
+    <section class="layer" id="layerDay"></section>
+    <section class="layer" id="layerSlot"></section>
+    <section class="layer" id="layerDetail"></section>
+    <section class="layer" id="layerCallout"></section>
+  </main>
+
+  <div class="media-layer" id="mediaLayer">
+    <div class="transition-card" id="transitionCard">
+      <div class="kicker">TRANSIÇÃO · MATERIAIS CTRC</div>
+      <div class="detail-mod" style="font-size:clamp(34px,7vw,92px);">EM EXIBIÇÃO</div>
+    </div>
+    <video class="media-embed" id="mediaVideo" playsinline muted autoplay></video>
+    <img class="media-embed" id="mediaImage" alt="Comunicado CTRC" />
+  </div>
+
+  <script>
+    
+    const DAYS_ORDER = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+    const DAY_LABELS = {
+      seg: 'SEGUNDA-FEIRA',
+      ter: 'TERÇA-FEIRA',
+      qua: 'QUARTA-FEIRA',
+      qui: 'QUINTA-FEIRA',
+      sex: 'SEXTA-FEIRA'
+    };
+
+    const DAY_CALLOUTS = {
+      seg: ['HOJE, SEGUNDA-FEIRA', 'AINDA NESSA SEGUNDA', 'PROGRAMAÇÃO DE SEGUNDA'],
+      ter: ['HOJE, TERÇA-FEIRA', 'AINDA NESSA TERÇA', 'PROGRAMAÇÃO DE TERÇA'],
+      qua: ['HOJE, QUARTA-FEIRA', 'AINDA NESSA QUARTA', 'PROGRAMAÇÃO DE QUARTA'],
+      qui: ['HOJE, QUINTA-FEIRA', 'AINDA NESSA QUINTA', 'PROGRAMAÇÃO DE QUINTA'],
+      sex: ['HOJE, SEXTA-FEIRA', 'AINDA NESSA SEXTA', 'PROGRAMAÇÃO DE SEXTA']
+    };
+
+    const NEXT_SLOT_CALLOUTS = [
+      'AINDA HOJE',
+      'VINDO AÍ NO PRÓXIMO HORÁRIO',
+      'NA SEQUÊNCIA',
+      'PREPARE-SE',
+      'MAIS TARDE TEM',
+      'NÃO PARA POR AÍ',
+      'PRÓXIMA PARADA',
+      'LOGO DEPOIS'
+    ];
+
+    const DETAILS = {
+      'Spinning Endurance': { mod: 'Spinning', type: 'ENDURANCE', tags: 'CARDIO · ZONA 2', dur: '30 a 45 MIN', prof: 'Handro jr', invite: 'Venha construir base aeróbica e fôlego contínuo sem picos bruscos.' },
+      'Spinning Climb': { mod: 'Spinning', type: 'CLIMB', tags: 'FORÇA · CARGA ALTA', dur: '30 a 45 MIN', prof: 'Handro jr', invite: 'Suba a carga com a gente e desenvolva força real nas pernas em escaladas progressivas.' },
+      'Spinning Sprint': { mod: 'Spinning', type: 'SPRINT', tags: 'HIIT · VELOCIDADE', dur: '30 a 45 MIN', prof: 'Handro jr', invite: 'Acelere nos tiros explosivos e leve sua potência metabólica ao máximo.' },
+      'Spinning Vibe Iniciante': { mod: 'Spinning', type: 'VIBE INICIANTE', tags: 'TÉCNICA · BPM', dur: '30 a 45 MIN', prof: 'Handro jr', invite: 'Venha pedalar com a base rítmica na bike e aprender os movimentos do modelo americano sem pressa.' },
+      'Spinning Vibe Avançado': { mod: 'Spinning', type: 'VIBE AVANÇADO', tags: 'COREOGRAFIA · RITMO', dur: '30 a 45 MIN', prof: 'Handro jr', invite: 'Sincronia rápida e resistência na trilha sonora em alta cadência.' },
+      'Spinning Mix': { mod: 'Spinning', type: 'MIX', tags: 'AULÃO · DINÂMICO', dur: '30 a 45 MIN', prof: 'Handro jr', invite: 'Uma sessão completa misturando resistência, subida e tiros em blocos variados.' },
+      'GAP Force': { mod: 'GAP', type: 'FORCE', tags: 'FORÇA · CONTROLE', dur: '35 a 45 MIN', prof: 'Nathalia Stefani', invite: 'Venha evoluir com sobrecarga progressiva e controle para glúteos, abdômen e pernas.' },
+      'GAP Burn': { mod: 'GAP', type: 'BURN', tags: 'RESISTÊNCIA · QUEIMA', dur: '35 a 45 MIN', prof: 'Carlos Persico', invite: 'Uma aula dinâmica de resistência muscular localizada e queima contínua.' },
+      'Jump Power': { mod: 'Jump', type: 'POWER', tags: 'CARDIO · POTÊNCIA', dur: '40 MIN', prof: 'Nathalia Stefani', invite: 'Venha elevar o condicionamento cardiovascular e a resistência de pernas no minitrampolim.' },
+      'Jump Flow': { mod: 'Jump', type: 'FLOW', tags: 'MOBILIDADE · BASE', dur: '40 MIN', prof: 'Nathalia Stefani', invite: 'Ritmo acessível, equilíbrio e controle de impacto para começar com segurança.' },
+      'Jump Rhythm': { mod: 'Jump', type: 'RHYTHM', tags: 'COORDENAÇÃO · SOCIAL', dur: '40 MIN', prof: 'Nathalia Stefani', invite: 'Música, coordenação motora e coreografias progressivas em movimento.' },
+      'Mat Pilates Fundamentos': { mod: 'Mat Pilates', type: 'FUNDAMENTOS', tags: 'MINDBODY · BASE', dur: '45 MIN', prof: 'Nathalia Stefani', invite: 'Venha dominar os princípios do método, respiração, alinhamento e ativação do centro.' },
+      'Mat Pilates Flow': { mod: 'Mat Pilates', type: 'FLOW', tags: 'CONTROLE · AMPLITUDE', dur: '45 MIN', prof: 'Nathalia Stefani', invite: 'Sequência contínua com transições fluidas e resistência postural.' },
+      'Mat Pilates Core': { mod: 'Mat Pilates', type: 'CORE', tags: 'CORE · ISOMETRIA', dur: '45 MIN', prof: 'Nathalia Stefani', invite: 'Fortaleça profundamente abdômen, glúteos e lombar com foco em estabilidade.' },
+      'Mat Pilates Mobilidade': { mod: 'Mat Pilates', type: 'MOBILIDADE', tags: 'MOBILIDADE · ALÍVIO', dur: '45 MIN', prof: 'Nathalia Stefani', invite: 'Soltura articular e alongamento ativo para ganhar amplitude e aliviar tensões.' },
+      'Mat Pilates Power': { mod: 'Mat Pilates', type: 'POWER', tags: 'FORÇA · GLOBAL', dur: '45 MIN', prof: 'Nathalia Stefani', invite: 'Um ritmo dinâmico com acessórios para desafiar força global e controle motor.' },
+      'Ritmos Base': { mod: 'Ritmos/Dança', type: 'BASE', tags: 'INCLUSÃO · RITMO', dur: '45 MIN', prof: 'Nathalia Stefani', invite: 'Passos simples e repetitivos para você começar a dançar com confiança e coordenação.' },
+      'Ritmos Cardio': { mod: 'Ritmos/Dança', type: 'CARDIO', tags: 'CARDIO · FÔLEGO', dur: '45 MIN', prof: 'Nathalia Stefani', invite: 'Sequências contínuas e animadas com foco em gasto calórico e fôlego.' },
+      'Ritmos Coreo': { mod: 'Ritmos/Dança', type: 'COREO', tags: 'MEMÓRIA · EXPRESSÃO', dur: '45 MIN', prof: 'Carlos Persico', invite: 'Venha montar uma coreografia por partes e desafiar sua memória motora e expressão.' },
+      'Ritmos Temático': { mod: 'Ritmos/Dança', type: 'TEMÁTICO', tags: 'SOCIAL · EVENTO', dur: '45 MIN', prof: 'Carlos Persico', invite: 'Aulão especial com músicas marcantes e energia coletiva.' },
+      'Abdominal / Core': { mod: 'Abdominal', type: 'CORE', tags: 'CORE · ESTABILIDADE', dur: '20 MIN', prof: 'Nathalia Stefani', invite: 'Quatro blocos diretos de flexão, controle, postura e resistência do core.' }
+    };
+
+    const SCHEDULE = {
+      '06:00': {
+        seg: [{ variant: 'Spinning Endurance', prof: 'Handro jr' }, { variant: 'GAP Force', prof: 'Nathalia Stefani' }],
+        ter: [{ variant: 'Mat Pilates Mobilidade', prof: 'Nathalia Stefani' }, { variant: 'Spinning Sprint', prof: 'Handro jr' }],
+        qua: [{ variant: 'Spinning Vibe Iniciante', prof: 'Handro jr' }, { variant: 'GAP Burn', prof: 'Nathalia Stefani' }],
+        qui: [{ variant: 'Mat Pilates Flow', prof: 'Nathalia Stefani' }, { variant: 'Spinning Climb', prof: 'Handro jr' }],
+        sex: [{ variant: 'Spinning Mix', prof: 'Handro jr' }, { variant: 'GAP Force', prof: 'Nathalia Stefani' }]
+      },
+      '07:00': {
+        seg: [{ variant: 'Jump Power', prof: 'Nathalia Stefani' }, { variant: 'Spinning Climb', prof: 'Handro jr' }],
+        ter: [{ variant: 'Spinning Endurance', prof: 'Handro jr' }, { variant: 'Abdominal / Core', prof: 'Nathalia Stefani' }],
+        qua: [{ variant: 'Jump Flow', prof: 'Nathalia Stefani' }, { variant: 'Spinning Mix', prof: 'Handro jr' }],
+        qui: [{ variant: 'Spinning Sprint', prof: 'Handro jr' }, { variant: 'Abdominal / Core', prof: 'Nathalia Stefani' }],
+        sex: [{ variant: 'Jump Rhythm', prof: 'Nathalia Stefani' }, { variant: 'Spinning Vibe Iniciante', prof: 'Handro jr' }]
+      },
+      '08:00': {
+        seg: [{ variant: 'Mat Pilates Fundamentos', prof: 'Nathalia Stefani' }],
+        ter: [{ variant: 'Ritmos Base', prof: 'Nathalia Stefani' }],
+        qua: [{ variant: 'Mat Pilates Core', prof: 'Nathalia Stefani' }],
+        qui: [{ variant: 'Ritmos Cardio', prof: 'Nathalia Stefani' }],
+        sex: [{ variant: 'Mat Pilates Power', prof: 'Nathalia Stefani' }]
+      },
+      '17:00': {
+        seg: [{ variant: 'Ritmos Coreo', prof: 'Carlos Persico' }],
+        ter: [{ variant: 'Mat Pilates Mobilidade', prof: 'Carlos Persico' }],
+        qua: [{ variant: 'Ritmos Base', prof: 'Carlos Persico' }],
+        qui: [{ variant: 'Mat Pilates Flow', prof: 'Carlos Persico' }],
+        sex: [{ variant: 'Jump Rhythm', prof: 'Carlos Persico' }]
+      },
+      '18:00': {
+        seg: [{ variant: 'Spinning Climb', prof: 'Handro jr' }, { variant: 'GAP Burn', prof: 'Carlos Persico' }],
+        ter: [{ variant: 'Ritmos Coreo', prof: 'Carlos Persico' }, { variant: 'Spinning Mix', prof: 'Handro jr' }],
+        qua: [{ variant: 'Spinning Endurance', prof: 'Handro jr' }, { variant: 'GAP Force', prof: 'Carlos Persico' }],
+        qui: [{ variant: 'Ritmos Temático', prof: 'Carlos Persico' }, { variant: 'Spinning Sprint', prof: 'Handro jr' }],
+        sex: [{ variant: 'Spinning Vibe Iniciante', prof: 'Handro jr' }, { variant: 'GAP Burn', prof: 'Carlos Persico' }]
+      },
+      '19:00': {
+        seg: [{ variant: 'Jump Power', prof: 'Carlos Persico' }],
+        ter: [{ variant: 'Spinning Endurance', prof: 'Handro jr' }],
+        qua: [{ variant: 'Jump Power', prof: 'Carlos Persico' }],
+        qui: [{ variant: 'Spinning Vibe Iniciante', prof: 'Handro jr' }],
+        sex: [{ variant: 'Ritmos Temático', prof: 'Carlos Persico' }]
+      },
+      '19:30': {
+        seg: [{ variant: 'Spinning Sprint', prof: 'Handro jr' }],
+        ter: [{ variant: 'Abdominal / Core', prof: 'Carlos Persico' }],
+        qua: [{ variant: 'Spinning Climb', prof: 'Handro jr' }],
+        qui: [{ variant: 'Abdominal / Core', prof: 'Carlos Persico' }],
+        sex: [{ variant: 'Spinning Mix', prof: 'Handro jr' }]
+      },
+      '20:00': {
+        seg: [{ variant: 'Mat Pilates Fundamentos', prof: 'Carlos Persico' }],
+        ter: [{ variant: 'Jump Rhythm', prof: 'Carlos Persico' }],
+        qua: [{ variant: 'Mat Pilates Core', prof: 'Carlos Persico' }],
+        qui: [{ variant: 'Jump Flow', prof: 'Carlos Persico' }],
+        sex: [{ variant: 'Mat Pilates Power', prof: 'Carlos Persico' }]
+      }
+    };
+
+    const VIDEO_EXTS = ['.mp4', '.webm', '.mov', '.m4v', '.ogg'];
+    const IMAGE_EXTS = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+
+    function classifyFile(name) {
+      const lower = name.toLowerCase();
+      if (VIDEO_EXTS.some(ext => lower.endsWith(ext))) return 'video';
+      if (IMAGE_EXTS.some(ext => lower.endsWith(ext))) return 'image';
+      return null;
+    }
+
+    function parseManifestText(text) {
+      return text
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line && !line.startsWith('#'))
+        .map(line => {
+          const [rawPath, rawDur] = line.split('|').map(s => s.trim());
+          const kind = classifyFile(rawPath);
+          if (!kind) return null;
+          const cleanPath = rawPath.startsWith('./') || rawPath.startsWith('/') || rawPath.startsWith('materiais/')
+            ? rawPath
+            : `materiais/${rawPath}`;
+          const durationSec = rawDur ? Number(rawDur) : (kind === 'image' ? 5 : null);
+          return { name: rawPath.split('/').pop(), src: cleanPath, kind, durationSec };
+        })
+        .filter(Boolean);
+    }
+
+    async function discoverMaterials() {
+      const items = [];
+      const seen = new Set();
+      const addItem = (item) => {
+        if (!item || seen.has(item.src)) return;
+        seen.add(item.src);
+        items.push(item);
+      };
+
+      try {
+        const res = await fetch('./materiais/playlist.txt', { cache: 'no-store' });
+        if (res.ok) {
+          const txt = await res.text();
+          parseManifestText(txt).forEach(addItem);
+        }
+      } catch (_) {}
+
+      try {
+        const res = await fetch('./materiais/manifest.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            data.forEach(entry => {
+              const file = typeof entry === 'string' ? entry : entry.file;
+              const kind = classifyFile(file || '');
+              if (kind) {
+                addItem({
+                  name: file.split('/').pop(),
+                  src: file.startsWith('materiais/') || file.startsWith('./') ? file : `materiais/${file}`,
+                  kind,
+                  durationSec: typeof entry === 'object' && entry.duration ? Number(entry.duration) : (kind === 'image' ? 5 : null)
+                });
+              }
+            });
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const res = await fetch('./materiais/', { cache: 'no-store' });
+        if (res.ok) {
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          doc.querySelectorAll('a[href]').forEach(a => {
+            const href = a.getAttribute('href') || '';
+            if (!href || href.startsWith('?') || href.startsWith('#') || href === '../' || href === '/') return;
+            const decoded = decodeURIComponent(href.split('?')[0]);
+            const kind = classifyFile(decoded);
+            if (kind) {
+              const clean = decoded.startsWith('http') ? decoded : `./materiais/${decoded.replace(/^\.?\/materiais\//, '').replace(/^\//, '')}`;
+              addItem({ name: decoded.split('/').pop(), src: clean, kind, durationSec: kind === 'image' ? 5 : null });
+            }
+          });
+        }
+      } catch (_) {}
+
+      return items;
+    }
+
+    let localFolderHandle = null;
+    async function pickFolderIfNeeded() {
+      if (window.showDirectoryPicker && location.protocol === 'file:') {
+        try {
+          localFolderHandle = await window.showDirectoryPicker({ mode: 'read' });
+          const files = [];
+          for await (const [name, handle] of localFolderHandle.entries()) {
+            if (handle.kind !== 'file') continue;
+            const kind = classifyFile(name);
+            if (!kind) continue;
+            const file = await handle.getFile();
+            files.push({ name, src: URL.createObjectURL(file), kind, durationSec: kind === 'image' ? 5 : null });
+          }
+          return files;
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    const params = new URLSearchParams(location.search);
+    const now = new Date();
+    let dayKey = params.get('dia') || DAYS_ORDER[now.getDay()];
+    if (!DAY_LABELS[dayKey]) dayKey = 'seg';
+
+    function parseMinutes(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+    const horaParam = params.get('hora');
+    const nowMinutes = horaParam ? parseMinutes(horaParam) : (now.getHours() * 60 + now.getMinutes());
+
+    function getUpcomingSlots() {
+      const slots = Object.entries(SCHEDULE)
+        .filter(([time]) => parseMinutes(time) > nowMinutes)
+        .map(([time, map]) => ({ time, classes: map[dayKey] || [] }))
+        .filter(slot => slot.classes.length > 0);
+      if (slots.length) return slots;
+      const idx = ['seg', 'ter', 'qua', 'qui', 'sex'].indexOf(dayKey);
+      const nextDay = ['seg', 'ter', 'qua', 'qui', 'sex'][(idx + 1) % 5];
+      dayKey = nextDay;
+      return Object.entries(SCHEDULE)
+        .map(([time, map]) => ({ time, classes: map[nextDay] || [] }))
+        .filter(slot => slot.classes.length > 0);
+    }
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+
+    function setGlyphs(active) {
+      ['glTL', 'glTR', 'glBL', 'glBR'].forEach((id, i) => {
+        const el = document.getElementById(id);
+        setTimeout(() => el.classList.toggle('on', active), i * 80);
+      });
+    }
+
+    function resetLayers() {
+      ['layerDay', 'layerSlot', 'layerDetail', 'layerCallout'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'layer';
+        el.innerHTML = '';
+      });
+      document.getElementById('bgZoom').classList.remove('zoomed');
+    }
+
+    async function showDayScene() {
+      resetLayers();
+      setGlyphs(true);
+      const layer = document.getElementById('layerDay');
+      const phrase = pickRandom(DAY_CALLOUTS[dayKey] || DAY_CALLOUTS.seg);
+      layer.innerHTML = `
+        <div class="kicker">CTRC CRICIÚMA · COLETIVAS · AO VIVO</div>
+        <div class="detail-mod" id="dayWord" style="text-align:center;">${phrase}</div>
+      `;
+      requestAnimationFrame(() => layer.classList.add('active'));
+      const w = document.getElementById('dayWord');
+      w.classList.add('pump');
+      await sleep(3200);
+      layer.classList.add('exit-left');
+      await sleep(720);
+    }
+
+    async function showSlotAndDetails(slot) {
+      resetLayers();
+      setGlyphs(true);
+      const bg = document.getElementById('bgZoom');
+      const layer = document.getElementById('layerSlot');
+
+      layer.innerHTML = `
+        <div class="slot-header" id="slotHeader">
+          <div class="kicker" id="slotSub">PRÓXIMAS AULAS DE HOJE</div>
+          <div class="hero-time" id="slotHero">${slot.time}</div>
+        </div>
+        <div class="mods-row" id="modsRow"></div>
+      `;
+      requestAnimationFrame(() => layer.classList.add('active'));
+      await sleep(2200);
+
+      const hero = document.getElementById('slotHero');
+      const sub = document.getElementById('slotSub');
+      hero.classList.add('docked');
+      sub.style.fontSize = 'clamp(11px, 1.3vw, 16px)';
+      await sleep(700);
+
+      const modsRow = document.getElementById('modsRow');
+      const boxes = [];
+      for (const cls of slot.classes) {
+        const info = DETAILS[cls.variant] || { mod: cls.variant, type: '', tags: '', dur: '45 MIN', prof: cls.prof, invite: '' };
+        const box = document.createElement('div');
+        box.className = 'mod-box pump';
+        box.innerHTML = `
+          <div class="burst-wrap">
+            <span class="burst-dot" style="left:-14px;top:6px;">✦</span>
+            <span class="burst-dot" style="right:-16px;top:0;">+</span>
+            <span class="burst-dot" style="left:12%;bottom:-12px;">>></span>
+            <span class="burst-dot" style="right:10%;bottom:-10px;">✦</span>
+          </div>
+          <div class="mod-name">${info.mod}</div>
+        `;
+        modsRow.appendChild(box);
+        boxes.push({ box, cls, info });
+        await sleep(120);
+        box.querySelectorAll('.burst-dot').forEach((d, idx) => setTimeout(() => d.classList.add('show'), idx * 70));
+        await sleep(1300);
+        if (slot.classes.length > 1) {
+          box.classList.remove('pump');
+          box.classList.add('docked-left');
+        }
+      }
+
+      for (let i = 0; i < boxes.length; i++) {
+        const current = boxes[i];
+        boxes.forEach((b, j) => {
+          if (j !== i) b.box.classList.add('pushed-away');
+        });
+        bg.classList.add('zoomed');
+        layer.classList.add('exit-up');
+        await sleep(520);
+
+        const detail = document.getElementById('layerDetail');
+        detail.className = 'layer';
+        detail.innerHTML = `
+          <div class="detail-top-right">${slot.time}</div>
+          <div class="detail-body">
+            <div class="kicker">${current.info.tags}</div>
+            <div class="detail-mod pump">${current.info.mod}</div>
+            <div class="detail-type">${current.info.type || current.cls.variant}</div>
+            <div class="detail-invite">${current.info.invite}</div>
+            <div class="detail-meta">${current.info.dur} · PROF. ${(current.cls.prof || current.info.prof).toUpperCase()}</div>
+          </div>
+        `;
+        requestAnimationFrame(() => detail.classList.add('active'));
+        await sleep(8200);
+        detail.classList.add('exit-left');
+        bg.classList.remove('zoomed');
+        await sleep(680);
+
+        if (i < boxes.length - 1) {
+          layer.className = 'layer active';
+          boxes.forEach(b => b.box.classList.remove('pushed-away', 'docked-left'));
+          await sleep(850);
+        }
+      }
+    }
+
+    async function showNextCallout() {
+      resetLayers();
+      setGlyphs(false);
+      const layer = document.getElementById('layerCallout');
+      layer.innerHTML = `
+        <div class="kicker">CTRC CRICIÚMA</div>
+        <div class="detail-mod pump" style="text-align:center;">${pickRandom(NEXT_SLOT_CALLOUTS)}</div>
+      `;
+      requestAnimationFrame(() => layer.classList.add('active'));
+      await sleep(2000);
+      layer.classList.add('exit-left');
+      await sleep(700);
+    }
+
+    async function playMaterialsOnce(materials) {
+      if (!materials.length) return;
+      const mediaLayer = document.getElementById('mediaLayer');
+      const tCard = document.getElementById('transitionCard');
+      const vid = document.getElementById('mediaVideo');
+      const img = document.getElementById('mediaImage');
+
+      tCard.classList.remove('slide-out');
+      mediaLayer.classList.remove('close-up');
+      mediaLayer.classList.add('open');
+      await sleep(1600);
+      tCard.classList.add('slide-out');
+      await sleep(600);
+
+      for (const item of materials) {
+        vid.classList.remove('active');
+        img.classList.remove('active');
+        if (item.kind === 'video') {
+          vid.src = item.src;
+          vid.classList.add('active');
+          try { await vid.play(); } catch (_) {}
+          await new Promise(resolve => {
+            let done = false;
+            const finish = () => { if (!done) { done = true; resolve(); } };
+            vid.onended = finish;
+            vid.onerror = finish;
+            vid.onloadedmetadata = () => {
+              if (Number.isFinite(vid.duration) && vid.duration > 0) {
+                setTimeout(finish, Math.ceil(vid.duration * 1000) + 250);
+              }
+            };
+          });
+        } else {
+          img.src = item.src;
+          img.classList.add('active');
+          await sleep((item.durationSec || 5) * 1000);
+        }
+      }
+
+      vid.pause();
+      vid.classList.remove('active');
+      img.classList.remove('active');
+      mediaLayer.classList.add('close-up');
+      await sleep(820);
+      mediaLayer.classList.remove('open', 'close-up');
+    }
+
+    async function runLoop() {
+      let materials = await discoverMaterials();
+      if (!materials.length) {
+        materials = await pickFolderIfNeeded();
+      }
+
+      while (true) {
+        await showDayScene();
+        const slots = getUpcomingSlots();
+        for (let i = 0; i < slots.length; i++) {
+          await showSlotAndDetails(slots[i]);
+          if (i < slots.length - 1) {
+            await showNextCallout();
+          }
+        }
+        const fresh = await discoverMaterials();
+        if (fresh.length) materials = fresh;
+        await playMaterialsOnce(materials);
+      }
+    }
+
+    runLoop();
+  </script>
+</body>
+</html>
